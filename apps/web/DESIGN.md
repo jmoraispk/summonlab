@@ -167,6 +167,14 @@ Each card reserves a square image well with a solid `#090805` background and con
 Rarity remains communicated by the integrated frame and must not be duplicated as card text.
 Cards stay square-edged and flat, separated by fine rules without glass, gradients, or shadows.
 
+### Equipment Database
+
+The Equipment Database opens with complete armor sets grouped by rank. Wide layouts display the
+three armor classes side by side in portrait image wells. Armor pieces, shields, weapons, and
+staffs use square wells. Armor switches between sets and individual items, while Weapons stays
+on the same page with its own filters. Section links put both galleries within reach on narrow
+screens, and the equipment rules remain an optional disclosure after the artwork.
+
 ### Forms and overlays
 
 The archive search uses the established native search field. New authored overlays are not created

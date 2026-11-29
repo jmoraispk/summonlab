@@ -4,10 +4,15 @@ export const EQUIPMENT_RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'] as const;
 export const EQUIPMENT_PAGE_SIZE = 24;
 
 export interface EquipmentCatalogFilters {
-	view: 'sets' | 'items';
+	view: 'sets' | 'items' | 'weapons';
 	q: string;
 	rank: string;
 	equipmentClass: string;
+}
+
+export function equipmentCatalogView(record: EquipmentWikiRecord): EquipmentCatalogFilters['view'] {
+	if (record.role === 'armor-set-reference') return 'sets';
+	return record.slot || record.equipmentClass === 'shield' ? 'items' : 'weapons';
 }
 
 export function filterEquipmentCatalog(
@@ -17,7 +22,7 @@ export function filterEquipmentCatalog(
 	const terms = filters.q.trim().toLowerCase().split(/\s+/u).filter(Boolean);
 	return records
 		.filter((record) => {
-			if ((record.role === 'armor-set-reference') !== (filters.view === 'sets')) return false;
+			if (equipmentCatalogView(record) !== filters.view) return false;
 			if (filters.rank && record.rank !== filters.rank) return false;
 			if (filters.equipmentClass && record.equipmentClass !== filters.equipmentClass) return false;
 			const searchable = `${record.name} ${record.rank} ${record.assetKey}`.toLowerCase();

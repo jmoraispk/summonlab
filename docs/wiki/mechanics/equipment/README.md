@@ -1,4 +1,4 @@
-# Equipment
+# Equipment Database
 
 Wiki ID: `mechanics.equipment`
 
@@ -16,10 +16,12 @@ capability.
 
 ## Approved visual archive
 
-The Equipment wiki opens with all 21 approved complete armor sets, grouped from F through S.
-Each set links to its matching Head, Torso, Legs, and Boots artwork. Switch to Individual items
-to browse all 147 approved item images by material, rank, or equipment class, with 24 items per
-page. The gallery preserves the rules and reference pages below.
+The Equipment Database opens on all 21 approved complete armor sets, grouped from F through S.
+Each set links to its matching Head, Torso, Legs, and Boots artwork. Switch to **Individual items**
+in Armor to browse 84 armor pieces and seven shields. The Weapons section includes 49 weapon
+images and seven casting staffs. Both sections support search and filters by rank and equipment
+class, with 24 images per page for individual items. Expand **Equipment rules and reference** for
+the mechanics and reference pages below.
 
 The archive covers the 161 approved material-equipment images (140 individual items and 21
 complete-set references) plus seven approved Greatsword images. Greatsword artwork approval does

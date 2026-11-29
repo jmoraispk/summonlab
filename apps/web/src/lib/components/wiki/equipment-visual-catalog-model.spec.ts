@@ -25,15 +25,37 @@ describe('equipment gallery filters', () => {
 		).toEqual([]);
 	});
 
-	it('finds all seven Greatswords and links a complete set to an exact individual piece', () => {
+	it('keeps weapons and casting focuses separate from armor pieces and shields', () => {
 		expect(
 			filterEquipmentCatalog(records, {
-				view: 'items',
+				view: 'weapons',
 				q: 'GREATSWORD',
 				rank: '',
 				equipmentClass: ''
 			})
 		).toHaveLength(7);
+		const armor = filterEquipmentCatalog(records, {
+			view: 'items',
+			q: '',
+			rank: '',
+			equipmentClass: ''
+		});
+		const weapons = filterEquipmentCatalog(records, {
+			view: 'weapons',
+			q: '',
+			rank: '',
+			equipmentClass: ''
+		});
+		expect(new Set(armor.map((record) => record.equipmentClass))).toEqual(
+			new Set(['heavy-armor', 'light-armor', 'robes', 'shield'])
+		);
+		expect(new Set(weapons.map((record) => record.equipmentClass))).toEqual(
+			new Set(['axe', 'bow', 'dagger', 'greatsword', 'mace', 'spear', 'staff', 'sword'])
+		);
+		expect(weapons).toHaveLength(56);
+	});
+
+	it('finds the exact individual piece linked from a complete set', () => {
 		expect(
 			filterEquipmentCatalog(records, {
 				view: 'items',
@@ -49,12 +71,12 @@ describe('equipment gallery filters', () => {
 		const first = equipmentCatalogPage(records, filters, 1);
 		const second = equipmentCatalogPage(records, filters, 2);
 		const last = equipmentCatalogPage(records, filters, 999);
-		expect(first.total).toBe(147);
+		expect(first.total).toBe(91);
 		expect(first.records).toHaveLength(24);
 		expect(second.records).toHaveLength(24);
 		expect(second.records.some((record) => first.records.includes(record))).toBe(false);
-		expect(last.page).toBe(7);
-		expect(last.records).toHaveLength(3);
+		expect(last.page).toBe(4);
+		expect(last.records).toHaveLength(19);
 		expect(equipmentCatalogPage(records, { ...filters, view: 'sets' }, 1).records).toHaveLength(21);
 	});
 });

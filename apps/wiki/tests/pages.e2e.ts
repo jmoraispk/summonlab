@@ -29,18 +29,39 @@ for (const width of [1440, 390]) {
 		await page.mouse.click(1, 1);
 		await expect(page.getByRole('dialog')).not.toBeVisible();
 		await expect(opener).toBeFocused();
-		await page.goto('/summonlab/wiki/mechanics/equipment/', { waitUntil: 'networkidle' });
-		await expect(page.locator('.equipment-catalog .equipment-card')).toHaveCount(21);
-		await expect(page.locator('.equipment-catalog img').first()).toHaveJSProperty(
-			'naturalHeight',
-			768
-		);
-		await page.goto('/summonlab/wiki/mechanics/skills/visual-catalog/', {
-			waitUntil: 'networkidle'
-		});
-		await expect(page.locator('.skill-catalog img').first()).toHaveJSProperty('naturalWidth', 512);
 		if (width === 390) await page.getByRole('button', { name: 'Open index' }).click();
 		const index = page.getByRole('complementary', { name: 'Wiki index' });
+		const shortcuts = index.getByRole('navigation', { name: 'Wiki shortcuts' });
+		await expect(shortcuts.getByRole('link', { name: /Hero Database/ })).toHaveAttribute(
+			'href',
+			'/summonlab/wiki/heroes'
+		);
+		await shortcuts.getByRole('link', { name: 'Equipment Database' }).click();
+		await expect(page).toHaveURL('/summonlab/wiki/mechanics/equipment/');
+		await expect(page.getByRole('heading', { level: 1, name: 'Equipment Database' })).toBeVisible();
+		const armor = page.getByRole('region', { name: 'Armor', exact: true });
+		await expect(armor.locator('.equipment-card')).toHaveCount(21);
+		await expect(armor.getByRole('img').first()).toHaveJSProperty('naturalHeight', 768);
+		await armor.getByRole('button', { name: 'Individual items' }).press('Enter');
+		await expect(armor.getByRole('status')).toContainText('91 individual items');
+		await page
+			.getByRole('navigation', { name: 'Equipment sections' })
+			.getByRole('link', {
+				name: 'Weapons'
+			})
+			.click();
+		await expect(page).toHaveURL(/#weapons$/u);
+		const weapons = page.getByRole('region', { name: 'Weapons', exact: true });
+		await expect(weapons.getByRole('heading', { level: 2, name: 'Weapons' })).toBeInViewport();
+		await weapons.getByLabel('Equipment class').selectOption('greatsword');
+		await expect(weapons.getByRole('status')).toContainText('7 weapons');
+		await expect(weapons.getByRole('img').first()).toHaveJSProperty('naturalWidth', 512);
+		if (width === 390) await page.getByRole('button', { name: 'Open index' }).click();
+		await shortcuts.getByRole('link', { name: 'Skills Database' }).click();
+		await expect(page).toHaveURL('/summonlab/wiki/mechanics/skills/visual-catalog/');
+		await expect(page.locator('.skill-catalog img').first()).toHaveJSProperty('naturalWidth', 512);
+		await expect(page.locator('.article-body')).toHaveCount(0);
+		if (width === 390) await page.getByRole('button', { name: 'Open index' }).click();
 		await index.getByRole('searchbox').fill('Monster bestiary');
 		await index.getByRole('link', { name: 'Monster bestiary', exact: true }).last().click();
 		await expect(page).toHaveURL(/\/summonlab\/wiki\/creatures\/monsters\/$/);

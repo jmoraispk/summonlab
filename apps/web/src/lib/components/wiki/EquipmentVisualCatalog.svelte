@@ -4,25 +4,30 @@
 	import type { EquipmentWikiRecord } from '$lib/server/equipment-wiki-catalog';
 
 	import {
+		EQUIPMENT_PAGE_SIZE,
 		EQUIPMENT_RANKS,
 		equipmentCatalogPage,
+		equipmentCatalogView,
 		type EquipmentCatalogFilters
 	} from './equipment-visual-catalog-model';
 
-	let { records }: { records: readonly EquipmentWikiRecord[] } = $props();
-	let filters = $state<EquipmentCatalogFilters>({
-		view: 'sets',
-		q: '',
-		rank: '',
-		equipmentClass: ''
-	});
+	let {
+		records,
+		section
+	}: { records: readonly EquipmentWikiRecord[]; section: 'armor' | 'weapons' } = $props();
+	type Filters = Omit<EquipmentCatalogFilters, 'view'>;
+	const emptyFilters: Filters = { q: '', rank: '', equipmentClass: '' };
+	let filters = $state<Filters>({ ...emptyFilters });
+	let armorView = $state<'sets' | 'items'>('sets');
 	let requestedPage = $state(1);
+	let searchInput: HTMLInputElement;
 	let resultCount: HTMLParagraphElement | undefined;
-	const result = $derived(equipmentCatalogPage(records, filters, requestedPage));
+	const view = $derived(section === 'armor' ? armorView : 'weapons');
+	const result = $derived(equipmentCatalogPage(records, { ...filters, view }, requestedPage));
 	const classes = $derived([
 		...new Map(
 			records
-				.filter((record) => (record.role === 'armor-set-reference') === (filters.view === 'sets'))
+				.filter((record) => equipmentCatalogView(record) === view)
 				.map((record) => [record.equipmentClass, record.className])
 		).entries()
 	]);
@@ -42,14 +47,24 @@
 		S: 'Legendary'
 	};
 	const hasFilters = $derived(Boolean(filters.q || filters.rank || filters.equipmentClass));
+	const resultLabel = $derived(
+		view === 'sets' ? 'complete set' : view === 'items' ? 'individual item' : 'weapon'
+	);
 
-	function update(next: Partial<EquipmentCatalogFilters>): void {
+	function update(next: Partial<Filters>): void {
 		filters = { ...filters, ...next };
 		requestedPage = 1;
 	}
 
-	function changeView(view: EquipmentCatalogFilters['view']): void {
-		update({ view, q: '', equipmentClass: '' });
+	function changeView(nextView: typeof armorView): void {
+		if (armorView === nextView) return;
+		armorView = nextView;
+		update({ q: '', equipmentClass: '' });
+	}
+
+	function clearSearch(): void {
+		update({ q: '' });
+		searchInput.focus();
 	}
 
 	async function revealResults(): Promise<void> {
@@ -61,7 +76,8 @@
 	async function showPiece(assetKey: string): Promise<void> {
 		const piece = records.find((record) => record.assetKey === assetKey);
 		if (!piece) return;
-		update({ view: 'items', q: piece.name, rank: '', equipmentClass: '' });
+		armorView = 'items';
+		update({ ...emptyFilters, q: piece.name });
 		await revealResults();
 	}
 
@@ -71,39 +87,46 @@
 	}
 </script>
 
-<section class="equipment-catalog" aria-label="Equipment artwork">
-	<header class="catalog-intro">
-		<p>Approved equipment archive · 168 images</p>
-		<h1>Equipment</h1>
-		<div class="intro-copy">
-			<p>
-				Explore the complete armor sets, then inspect the weapons, armor pieces, shields, and staffs
-				behind each rank.
-			</p>
-			<p>21 complete sets · 140 runtime items · 7 Greatsword artwork references</p>
-		</div>
+<section
+	id={section}
+	class="equipment-catalog"
+	class:weapons={section === 'weapons'}
+	aria-labelledby={`${section}-heading`}
+>
+	<header class="catalog-heading">
+		<h2 id={`${section}-heading`}>{section === 'armor' ? 'Armor' : 'Weapons'}</h2>
+		{#if section === 'armor'}
+			<div class="view-controls" role="group" aria-label="Armor view">
+				<button type="button" aria-pressed={view === 'sets'} onclick={() => changeView('sets')}
+					>Complete sets</button
+				>
+				<button type="button" aria-pressed={view === 'items'} onclick={() => changeView('items')}
+					>Individual items</button
+				>
+			</div>
+		{:else}
+			<p class="section-note">Includes staffs used as casting focuses.</p>
+		{/if}
 	</header>
-
-	<div class="view-controls" role="group" aria-label="Equipment gallery view">
-		<button type="button" aria-pressed={filters.view === 'sets'} onclick={() => changeView('sets')}
-			>Complete armor sets · 21</button
-		>
-		<button
-			type="button"
-			aria-pressed={filters.view === 'items'}
-			onclick={() => changeView('items')}>Individual items · 147</button
-		>
-	</div>
 	<form class="catalog-controls" onsubmit={(event) => event.preventDefault()}>
-		<label class="search-control">
-			<span>Search equipment</span>
-			<input
-				type="search"
-				placeholder="Material, item, armor class…"
-				value={filters.q}
-				oninput={(event) => update({ q: event.currentTarget.value })}
-			/>
-		</label>
+		<div class="search-control">
+			<label for={`${section}-search`}>Search {section}</label>
+			<div class="search-field">
+				<input
+					id={`${section}-search`}
+					bind:this={searchInput}
+					type="search"
+					placeholder="Material or item name…"
+					value={filters.q}
+					oninput={(event) => update({ q: event.currentTarget.value })}
+				/>
+				{#if filters.q}
+					<button type="button" class="clear-search" aria-label="Clear search" onclick={clearSearch}
+						>×</button
+					>
+				{/if}
+			</div>
+		</div>
 		<label>
 			<span>Rank</span>
 			<select
@@ -129,10 +152,8 @@
 			</select>
 		</label>
 		{#if hasFilters}
-			<button
-				class="clear-filters"
-				type="button"
-				onclick={() => update({ q: '', rank: '', equipmentClass: '' })}>Clear filters</button
+			<button class="clear-filters" type="button" onclick={() => update(emptyFilters)}
+				>Clear filters</button
 			>
 		{/if}
 	</form>
@@ -145,21 +166,14 @@
 		bind:this={resultCount}
 	>
 		{result.total}
-		{filters.view === 'sets' ? 'complete sets' : 'individual items'}
-		{#if filters.view === 'items' && result.total > 0}
-			· Showing {(result.page - 1) * 24 + 1}–{Math.min(result.page * 24, result.total)}{/if}
+		{resultLabel}{result.total === 1 ? '' : 's'}
+		{#if result.pageCount > 1}
+			· Showing {(result.page - 1) * EQUIPMENT_PAGE_SIZE + 1}–{Math.min(
+				result.page * EQUIPMENT_PAGE_SIZE,
+				result.total
+			)}
+		{/if}
 	</p>
-
-	{#if filters.view === 'sets'}
-		<p class="archive-note">
-			Complete-set images show the approved visual direction. Head, Torso, Legs, and Boots are
-			separate equipment items; set bonuses remain design material.
-		</p>
-	{:else}
-		<p class="archive-note">
-			Greatswords have approved artwork. Their gameplay integration is pending.
-		</p>
-	{/if}
 
 	{#if result.total === 0}
 		<p class="empty-state">
@@ -168,12 +182,12 @@
 	{/if}
 
 	{#each groups as group (group.rank)}
-		<section class="rank-group" aria-labelledby={`equipment-rank-${group.rank}`}>
+		<section class="rank-group" aria-labelledby={`${section}-rank-${group.rank}`}>
 			<header class="rank-heading">
-				<h2 id={`equipment-rank-${group.rank}`}>Rank {group.rank}</h2>
+				<h3 id={`${section}-rank-${group.rank}`}>Rank {group.rank}</h3>
 				<span>{rankNames[group.rank]}</span>
 			</header>
-			<div class="equipment-grid" class:set-grid={filters.view === 'sets'}>
+			<div class="equipment-grid" class:set-grid={view === 'sets'}>
 				{#each group.records as record (record.assetKey)}
 					<article class="equipment-card">
 						<div class="image-well" class:portrait={record.role === 'armor-set-reference'}>
@@ -188,7 +202,7 @@
 						</div>
 						<div class="card-copy">
 							<p class="class-label">{record.className} · Rank {record.rank}</p>
-							<h3>{record.name}</h3>
+							<h4>{record.name}</h4>
 							{#if record.integration === 'pending'}
 								<p class="pending-status">Approved artwork · gameplay integration pending</p>
 							{/if}
@@ -216,7 +230,10 @@
 		</section>
 	{/each}
 	{#if result.pageCount > 1}
-		<nav class="pagination" aria-label="Equipment image pages">
+		<nav
+			class="pagination"
+			aria-label={section === 'armor' ? 'Armor image pages' : 'Weapon image pages'}
+		>
 			<button type="button" disabled={result.page === 1} onclick={() => showPage(result.page - 1)}
 				>Previous page</button
 			>
@@ -232,19 +249,27 @@
 
 <style>
 	.equipment-catalog {
-		--line: rgba(231, 206, 164, 0.14);
-		--muted: #aaa08e;
 		--accent: #e5aa73;
+		margin-top: 1.75rem;
+		scroll-margin-top: 5.5rem;
 		container-type: inline-size;
-		color: #f3ead9;
+		color: var(--paper);
 	}
-	.catalog-intro {
-		padding: 2.8rem 0 2rem;
-		border-bottom: 1px solid var(--line);
+	.equipment-catalog.weapons {
+		margin-top: 4rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
 	}
-	.catalog-intro > p,
+	.catalog-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+		margin-bottom: 1rem;
+	}
 	.class-label,
 	label > span,
+	.search-control > label,
 	.result-count,
 	.rank-heading span,
 	.source-link {
@@ -253,40 +278,24 @@
 		letter-spacing: 0.09em;
 		text-transform: uppercase;
 	}
-	.catalog-intro > p {
-		margin: 0 0 0.85rem;
-		color: #d4773d;
-	}
-	h1 {
+	h2 {
 		margin: 0;
 		font:
-			400 clamp(3rem, 6vw, 5.4rem)/0.94 Georgia,
+			400 clamp(2.2rem, 4vw, 3.6rem)/1 Georgia,
 			serif;
-		letter-spacing: -0.05em;
+		letter-spacing: -0.045em;
 	}
-	.intro-copy {
-		max-width: 47rem;
-		margin-top: 1.4rem;
-	}
-	.intro-copy p,
-	.archive-note {
+	.section-note {
+		margin: 0;
 		color: var(--muted);
 		font:
-			1.08rem/1.6 Georgia,
+			0.98rem/1.5 Georgia,
 			serif;
-	}
-	.intro-copy p {
-		margin: 0.4rem 0;
-	}
-	.intro-copy p + p {
-		color: var(--accent);
-		font-size: 0.94rem;
 	}
 	.view-controls {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.65rem;
-		margin: 2rem 0 1rem;
+		gap: 0.4rem;
 	}
 	button {
 		min-height: 2.75rem;
@@ -317,12 +326,14 @@
 		border: 1px solid var(--line);
 		background: var(--line);
 	}
-	label {
+	.catalog-controls > label,
+	.search-control {
 		min-width: 0;
 		padding: 0.75rem;
 		background: #0c0b08;
 	}
-	label > span {
+	label > span,
+	.search-control > label {
 		display: block;
 		margin-bottom: 0.5rem;
 		color: var(--muted);
@@ -343,6 +354,24 @@
 			0.8rem ui-monospace,
 			monospace;
 	}
+	.search-field {
+		position: relative;
+	}
+	.search-field input {
+		padding-right: 3rem;
+	}
+	.search-field input::-webkit-search-cancel-button {
+		display: none;
+	}
+	.clear-search {
+		position: absolute;
+		inset: 1px 1px 1px auto;
+		min-width: 2.75rem;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		font-size: 1.1rem;
+	}
 	.clear-filters {
 		grid-column: 1 / -1;
 		border: 0;
@@ -352,13 +381,8 @@
 		margin: 1.3rem 0 0.5rem;
 		color: var(--accent);
 	}
-	.archive-note {
-		max-width: 56rem;
-		margin: 0.7rem 0 1.5rem;
-		font-size: 0.98rem;
-	}
 	.rank-group {
-		margin: 2rem 0;
+		margin: 1.5rem 0 2rem;
 	}
 	.rank-heading {
 		display: flex;
@@ -366,7 +390,7 @@
 		align-items: baseline;
 		margin-bottom: 0.85rem;
 	}
-	h2 {
+	h3 {
 		margin: 0;
 		font:
 			400 2rem Georgia,
@@ -414,10 +438,10 @@
 	}
 	.class-label {
 		margin: 0;
-		color: #d4773d;
+		color: var(--ember);
 		font-size: 0.6rem;
 	}
-	h3 {
+	h4 {
 		margin: 0.5rem 0 0.8rem;
 		font:
 			400 1.4rem/1.15 Georgia,
@@ -488,12 +512,14 @@
 		}
 	}
 	@container (max-width: 36rem) {
-		.catalog-controls,
+		.catalog-controls {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.search-control {
+			grid-column: 1 / -1;
+		}
 		.set-grid {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		h1 {
-			font-size: 3.8rem;
 		}
 		.pagination {
 			gap: 0.35rem;

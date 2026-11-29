@@ -176,10 +176,30 @@
 					onclick={() => closeIndex()}
 					aria-current={currentPath === '/wiki/heroes' ? 'page' : undefined}
 				>
-					<span>Hero archive</span><i>736 identities</i>
+					<span>Hero Database</span><i>736 identities</i>
 				</a>
-				<a href={resolve('/wiki/creatures/monsters')} onclick={() => closeIndex()}>
+				<a
+					href={resolve('/wiki/creatures/monsters')}
+					onclick={() => closeIndex()}
+					aria-current={currentPath === '/wiki/creatures/monsters' ? 'page' : undefined}
+				>
 					<span>Monster database</span><i>190 forms</i>
+				</a>
+				<a
+					href={resolve('/wiki/mechanics/equipment')}
+					onclick={() => closeIndex()}
+					aria-current={currentPath === '/wiki/mechanics/equipment' ? 'page' : undefined}
+				>
+					<span>Equipment Database</span>
+				</a>
+				<a
+					href={resolve('/wiki/mechanics/skills/visual-catalog')}
+					onclick={() => closeIndex()}
+					aria-current={currentPath === '/wiki/mechanics/skills/visual-catalog'
+						? 'page'
+						: undefined}
+				>
+					<span>Skills Database</span>
 				</a>
 			</nav>
 			<p class="nav-label">Library</p>

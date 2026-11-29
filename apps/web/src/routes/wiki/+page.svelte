@@ -28,7 +28,7 @@
 				hundred-floor tower.
 			</span>
 			<div class="hero-actions">
-				<a href={resolve('/wiki/mechanics/equipment')}>Equipment artwork <b>→</b></a>
+				<a href={resolve('/wiki/mechanics/equipment')}>Equipment Database <b>→</b></a>
 				<a href={resolve('/wiki/mechanics/skills/visual-catalog')}>Skill artwork</a>
 				<a href={resolve('/wiki/creatures/monsters')}>Monster bestiary</a>
 			</div>
@@ -78,9 +78,10 @@
 			</a>
 			<a class="collection" href={resolve('/wiki/mechanics/equipment')}>
 				<span>Compendium · equipment</span>
-				<h3>Arms and artifacts</h3>
+				<h3>Equipment Database</h3>
 				<p>
-					All 168 approved equipment images, including 21 complete armor sets and individual pieces.
+					Browse 21 complete armor sets and 147 individual items, including weapons and casting
+					staffs.
 				</p>
 				<b>Browse equipment →</b>
 			</a>

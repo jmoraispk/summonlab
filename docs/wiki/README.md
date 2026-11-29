@@ -44,7 +44,8 @@ replay evidence make that claim verifiable rather than aspirational.
   original 750 images remain untouched.
 - [Monster Races](creatures/monster-races/README.md) — thirty race briefs, visual progressions,
   taxonomy, and first-wave Goblinoid encounter notes in one page.
-- [Equipment artwork](mechanics/equipment/README.md) — 21 complete armor sets and all 147 individual approved item images.
+- [Equipment Database](mechanics/equipment/README.md) — 21 complete armor sets and 147 approved
+  images of armor pieces, shields, weapons, and staffs.
 - [Skill artwork](mechanics/skills/visual-catalog.md) — all 457 approved skill images, inside Skills.
 - [Monster artwork studies](art/monster-gallery.md) — earlier review plates, inside Monsters.
 - [Skill rarity frames](art/skill-rarity-frames.md) — the F–S frame reference, inside Skills.

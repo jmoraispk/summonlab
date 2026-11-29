@@ -73,6 +73,27 @@
 			<span>Canonical source</span>
 			<code>{data.wikiPage.sourcePath}</code>
 		</footer>
+	{:else if data.equipmentWikiCatalog}
+		<article class="wiki-article catalog-article">
+			<header class="equipment-intro">
+				<h1 id="equipment">{data.wikiPage.title}</h1>
+				<nav aria-label="Equipment sections">
+					<a href="#armor">Armor</a>
+					<a href="#weapons">Weapons</a>
+				</nav>
+			</header>
+			<EquipmentVisualCatalog records={data.equipmentWikiCatalog} section="armor" />
+			<EquipmentVisualCatalog records={data.equipmentWikiCatalog} section="weapons" />
+			<details class="equipment-rules">
+				<summary>Equipment rules and reference</summary>
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -- canonical repository Markdown is rendered by the server with raw HTML escaped -->
+				<div class="article-body">{@html data.wikiPage.bodyHtml}</div>
+			</details>
+		</article>
+	{:else if data.skillVisualCatalog}
+		<article class="wiki-article catalog-article">
+			<SkillVisualCatalog records={data.skillVisualCatalog} />
+		</article>
 	{:else}
 		<article class:with-packet={data.visualPacket || data.monsterVisual} class="wiki-article">
 			<header class="article-meta">
@@ -81,15 +102,7 @@
 				<i>Implementation · {data.wikiPage.implementationStatus}</i>
 				{#if !data.monsterVisual}<i>Visual · {data.wikiPage.visualStatus}</i>{/if}
 			</header>
-			{#if data.equipmentWikiCatalog}
-				<EquipmentVisualCatalog records={data.equipmentWikiCatalog} />
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -- canonical repository Markdown is rendered by the server with raw HTML escaped -->
-				<div class="article-body">{@html data.wikiPage.bodyHtml}</div>
-			{:else if data.wikiPage.wikiId === 'skills.visual-catalog' && data.skillVisualCatalog}
-				<SkillVisualCatalog records={data.skillVisualCatalog} />
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -- canonical repository Markdown is rendered by the server with raw HTML escaped -->
-				<div class="article-body">{@html data.wikiPage.bodyHtml}</div>
-			{:else if data.wikiPage.wikiId === 'skills.index'}
+			{#if data.wikiPage.wikiId === 'skills.index'}
 				<div class="article-body article-title"><h1 id="skills">{data.wikiPage.title}</h1></div>
 				<SkillTree />
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- canonical repository Markdown is rendered by the server with raw HTML escaped -->
@@ -250,6 +263,63 @@
 	}
 	.wiki-article.with-packet {
 		padding-top: 5rem;
+	}
+	.wiki-article.catalog-article {
+		padding-top: clamp(2rem, 5vw, 4rem);
+	}
+	.equipment-intro {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.2rem 2rem;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.equipment-intro h1 {
+		margin: 0;
+		font:
+			400 clamp(2.9rem, 6vw, 5.4rem)/0.95 Georgia,
+			serif;
+		letter-spacing: -0.05em;
+	}
+	.equipment-intro nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.equipment-intro a,
+	.equipment-rules summary {
+		color: #e5aa73;
+		font:
+			0.76rem/1.4 ui-monospace,
+			monospace;
+		cursor: pointer;
+	}
+	.equipment-intro a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--line);
+		text-decoration: none;
+	}
+	.equipment-intro a:hover,
+	.equipment-rules summary:hover {
+		background: #21180f;
+		color: var(--paper);
+	}
+	.equipment-intro a:focus-visible,
+	.equipment-rules summary:focus-visible {
+		outline: 2px solid #e5aa73;
+		outline-offset: 3px;
+	}
+	.equipment-rules {
+		margin-top: 3rem;
+		border-top: 1px solid var(--line);
+	}
+	.equipment-rules summary {
+		padding: 0.9rem 0.5rem;
 	}
 	.article-meta {
 		display: flex;
