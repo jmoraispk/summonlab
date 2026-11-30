@@ -9,6 +9,7 @@ test('links the four Archive Home cards to their databases and loads their artwo
 	await expect(home.getByRole('heading', { level: 1, name: 'Archive Home' })).toBeVisible();
 	const databases = home.getByRole('navigation', { name: 'Wiki databases' });
 	await expect(home.getByRole('link')).toHaveCount(4);
+	await expect(databases.getByRole('img', { name: 'Sunfall', exact: true })).toBeVisible();
 	for (const [name, path] of [
 		['Hero Database', 'heroes'],
 		['Monster Database', 'creatures/monsters'],
@@ -27,6 +28,27 @@ test('links the four Archive Home cards to their databases and loads their artwo
 		await page.goBack();
 	}
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('starts Archive Home with the Library collapsed and opens it for navigation and search', async ({
+	page
+}) => {
+	await page.goto('/summonlab/wiki/');
+	const index = page.getByRole('complementary', { name: 'Wiki index' });
+	const openGroups = index.locator('.nav-section[open]');
+	await expect(openGroups).toHaveCount(0);
+	const systems = index
+		.locator('details')
+		.filter({ has: page.locator('summary').getByText('Systems', { exact: true }) });
+	await systems.locator('summary').click();
+	await systems.getByRole('link', { name: 'Game system index' }).click();
+	await expect(systems).toHaveAttribute('open', '');
+	await index.getByRole('link', { name: /Archive home/u }).click();
+	await expect(openGroups).toHaveCount(0);
+	await index.getByRole('searchbox').fill('Agentic skills');
+	await expect(systems.getByRole('link', { name: 'Agentic skills', exact: true })).toBeVisible();
+	await index.getByRole('searchbox').fill('');
+	await expect(openGroups).toHaveCount(0);
 });
 
 for (const width of [1440, 390]) {

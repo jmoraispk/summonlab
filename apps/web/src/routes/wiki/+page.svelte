@@ -134,6 +134,8 @@
 		object-position: center 23%;
 	}
 	.skills img {
+		box-sizing: border-box;
+		padding: clamp(0.55rem, 1vw, 0.9rem);
 		object-fit: contain;
 	}
 	.database-copy {

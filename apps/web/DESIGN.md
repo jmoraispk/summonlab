@@ -146,6 +146,7 @@ use the accepted hexagonal rarity frame without turning the family ledger into a
 Archive Home presents four full-card links to the hero, monster, equipment, and skill databases.
 The two-column grid stacks on narrow screens. Each cover uses artwork already published by its
 database, so it loads through the same asset paths on the game site and the static wiki.
+Library groups start collapsed on Archive Home and expand for search or the current article.
 
 ### Skill rarity frames
 

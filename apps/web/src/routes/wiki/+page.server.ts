@@ -18,7 +18,7 @@ export const load: PageServerLoad = () => {
 		(record) => record.assetKey === 'equipment-v1-f-bronze-heavy-armor-set-reference'
 	);
 	const skill = getSkillVisualCatalog().find(
-		(record) => record.targetId === 'magical:elemental:where-all-rivers-end'
+		(record) => record.targetId === 'magical:elemental:sunfall'
 	);
 
 	return {

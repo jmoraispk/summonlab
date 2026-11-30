@@ -206,9 +206,7 @@
 			{#each sections as section (section.name)}
 				<details
 					class="nav-section"
-					open={query.trim().length > 0 ||
-						containsCurrent(sectionEntries(section)) ||
-						(section.name === 'Systems' && currentPath === '/wiki')}
+					open={query.trim().length > 0 || containsCurrent(sectionEntries(section))}
 				>
 					<summary>
 						<span>{section.name}</span><i>{sectionEntries(section).length}</i>
