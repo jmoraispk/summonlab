@@ -1,20 +1,27 @@
 import archive from '../../../../../docs/readme-gallery/hero-archive.json';
+import roster from '../../../../../assets/heroes/approved/summonable-roster-v1/catalog.json';
 import { searchHeroArchive as searchIndex, type HeroArchiveEntry } from '$lib/hero-archive';
 
-const index: HeroArchiveEntry[] = archive.heroes.map((hero) => ({
-	heroId: hero.heroId,
-	displayName: hero.displayName,
-	collection: hero.collection,
-	status: hero.status,
-	// Only originals whose bytes are still in the site's static files are linked; the commits that held
-	// the historical candidates and studies are gone from GitHub, so those keep only their thumbnails.
-	originalPath: ('keptPath' in hero.source ? hero.source.keptPath : undefined) ?? null,
-	thumbnail: hero.thumbnail.path,
-	width: hero.thumbnail.width,
-	height: hero.thumbnail.height,
-	search:
-		`${hero.displayName} ${hero.heroId} ${JSON.stringify(hero.identity?.hair ?? '')} ${JSON.stringify(hero.identity?.wardrobe ?? '')}`.toLowerCase()
-}));
+const approvedPortraits = new Map(
+	roster.entries.map((hero) => [hero.heroId, hero.visuals.summon.file])
+);
+const index: HeroArchiveEntry[] = archive.heroes.map((hero) => {
+	const originalPath = ('keptPath' in hero.source ? hero.source.keptPath : undefined) ?? null;
+	return {
+		heroId: hero.heroId,
+		displayName: hero.displayName,
+		collection: hero.collection,
+		status: hero.status,
+		originalPath,
+		sourcePath:
+			hero.collection === 'approved' ? (approvedPortraits.get(hero.heroId) ?? null) : null,
+		thumbnail: hero.thumbnail.path,
+		width: originalPath ? hero.thumbnail.sourceWidth : hero.thumbnail.width,
+		height: originalPath ? hero.thumbnail.sourceHeight : hero.thumbnail.height,
+		search:
+			`${hero.displayName} ${hero.heroId} ${JSON.stringify(hero.identity?.hair ?? '')} ${JSON.stringify(hero.identity?.wardrobe ?? '')}`.toLowerCase()
+	};
+});
 
 export function searchHeroArchive(params: URLSearchParams) {
 	return searchIndex(index, params);

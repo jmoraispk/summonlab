@@ -119,8 +119,8 @@ test('filters the complete static hero archive through shared queries and browse
 	});
 	await expect(page.locator('.portraits article')).toHaveCount(1);
 	await expect(page.locator('.portraits')).toContainText('Asha');
-	await expect(page.locator('.portraits img')).toHaveJSProperty('naturalWidth', 240);
-	await page.goto('/summonlab/wiki/heroes/?collection=candidates&page=2', {
+	await expect(page.locator('.portraits img')).toHaveJSProperty('naturalWidth', 768);
+	await page.goto('/summonlab/wiki/heroes/?collection=candidates&pageSize=24&page=2', {
 		waitUntil: 'networkidle'
 	});
 	await expect(page.locator('.results-heading')).toContainText('Page 2 of 20');
@@ -130,6 +130,33 @@ test('filters the complete static hero archive through shared queries and browse
 	await expect(page.locator('.results-heading')).toContainText('Page 2 of 20');
 	await page.reload({ waitUntil: 'networkidle' });
 	await expect(page.locator('.results-heading')).toContainText('Page 2 of 20');
+});
+
+test('opens the approved roster with sharp portraits and browses the curated hero gallery', async ({
+	page
+}) => {
+	await page.goto('/summonlab/wiki/heroes/', { waitUntil: 'networkidle' });
+	await expect(page.getByLabel('Collection', { exact: true })).toHaveValue('approved');
+	await expect(page.getByLabel('Heroes per page')).toHaveValue('200');
+	await expect(page.locator('.portraits article')).toHaveCount(200);
+	await expect(page.locator('.portraits img').first()).toHaveJSProperty('naturalWidth', 768);
+	await page.getByLabel('Columns').selectOption('3');
+	await page.getByRole('link', { name: 'Selected heroes', exact: true }).click();
+	await expect(page.getByRole('heading', { name: 'Selected heroes', exact: true })).toBeVisible();
+	await expect(page.locator('.portraits article')).toHaveCount(32);
+	await expect(page.getByLabel('Columns')).toHaveValue('3');
+	await page.route('https://assets.summonlab.ai/**', (route) => route.abort());
+	await page.route('https://media.githubusercontent.com/**', (route) => route.abort());
+	const opener = page.getByRole('button', { name: 'Enlarge Aear Soro portrait' });
+	await opener.click();
+	const viewer = page.getByRole('dialog');
+	await expect(viewer.getByRole('img')).toHaveJSProperty('naturalWidth', 768);
+	await viewer.getByRole('button', { name: 'Zoom in' }).click();
+	await expect(viewer.getByRole('status')).toHaveText('150%');
+	await viewer.getByRole('button', { name: 'Next image' }).click();
+	await expect(viewer).toHaveAccessibleName('Ori Loran portrait');
+	await page.keyboard.press('Escape');
+	await expect(opener).toBeFocused();
 });
 
 test('opens legacy redirects directly on static hosting', async ({ page }) => {

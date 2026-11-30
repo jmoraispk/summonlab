@@ -5,15 +5,44 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { searchHeroArchive } from '$lib/hero-archive';
+	import { HERO_COLUMNS, HERO_PAGE_SIZES, searchHeroArchive } from '$lib/hero-archive';
+	import ArtworkDialog from '$lib/components/wiki/ArtworkDialog.svelte';
+	import ArtworkThumbnail from '$lib/components/wiki/ArtworkThumbnail.svelte';
 	let { data } = $props();
 	let mounted = $state(false);
 	const results = $derived(
 		mounted ? searchHeroArchive(data.index, page.url.searchParams) : data.initial
 	);
+	const gallery = $derived(
+		results.heroes.map((hero) => {
+			const path = hero.originalPath ?? hero.thumbnail;
+			return {
+				src: assetUrl(path, `${base}${path}`),
+				sourcePath: hero.sourcePath,
+				alt: `${hero.displayName} portrait`
+			};
+		})
+	);
+	let viewer: ReturnType<typeof ArtworkDialog>;
+
 	onMount(() => {
 		mounted = true;
 	});
+
+	function collectionHref(collection: 'approved' | 'selected') {
+		const params = new SvelteURLSearchParams();
+		if (collection === 'selected') params.set('collection', collection);
+		if (results.pageSize !== 200) params.set('pageSize', String(results.pageSize));
+		if (results.columns !== 'auto') params.set('columns', results.columns);
+		return resolve(params.size ? `/wiki/heroes?${params}` : '/wiki/heroes');
+	}
+
+	function changeDisplay(setting: 'pageSize' | 'columns', value: string) {
+		const params = new SvelteURLSearchParams(page.url.searchParams);
+		params.set(setting, value);
+		if (setting === 'pageSize') params.delete('page');
+		void goto(resolve(`/wiki/heroes?${params}`), { keepFocus: true, noScroll: true });
+	}
 
 	function submitSearch(event: SubmitEvent) {
 		event.preventDefault();
@@ -34,16 +63,17 @@
 
 <main>
 	<header>
-		<p class="eyebrow">Art book · 736 named identities</p>
 		<h1>The hero archive</h1>
-		<p class="intro">
-			Every face has a history. Browse the 200 approved heroes alongside 471 historical candidates,
-			62 earlier studies and playtest identities, and three combat prototypes.
-		</p>
-		<p class="note">
-			Collection labels preserve each image’s status. Historical portraits do not expand the
-			playable roster.
-		</p>
+		<nav class="collections" aria-label="Hero galleries">
+			<a
+				href={collectionHref('approved')}
+				aria-current={results.collection === 'approved' ? 'page' : undefined}>Approved roster</a
+			>
+			<a
+				href={collectionHref('selected')}
+				aria-current={results.collection === 'selected' ? 'page' : undefined}>Selected heroes</a
+			>
+		</nav>
 	</header>
 
 	<form
@@ -72,68 +102,114 @@
 					>{/each}</select
 			></label
 		>
+		{#if results.pageSize !== 200}<input
+				type="hidden"
+				name="pageSize"
+				value={results.pageSize}
+			/>{/if}
+		{#if results.columns !== 'auto'}<input
+				type="hidden"
+				name="columns"
+				value={results.columns}
+			/>{/if}
 		<button type="submit">Find heroes</button>
 	</form>
 
-	<div class="results-heading" aria-live="polite">
-		<p>
-			<strong>{results.total}</strong>
-			{results.total === 1 ? 'hero' : 'heroes'}{results.query ? ` matching “${results.query}”` : ''}
-		</p>
-		<span>{results.first}–{results.last} · Page {results.page} of {results.pageCount}</span>
-	</div>
-
-	{#snippet pagination()}
-		<nav class="pagination" aria-label="Hero archive pages">
-			{#if results.previousHref}<a href={results.previousHref} rel="prev">← Previous</a>{:else}<span
-					>← Previous</span
-				>{/if}
-			<span>Page {results.page} / {results.pageCount}</span>
-			{#if results.nextHref}<a href={results.nextHref} rel="next">Next →</a>{:else}<span
-					>Next →</span
-				>{/if}
-		</nav>
-	{/snippet}
-	{@render pagination()}
-	<div class="portraits">
-		{#each results.heroes as hero (hero.heroId)}
-			{@const original = hero.originalPath
-				? assetUrl(hero.originalPath, `${base}${hero.originalPath}`)
-				: null}
-			<article>
-				{#snippet thumbnail()}<img
-						src={assetUrl(hero.thumbnail, `${base}${hero.thumbnail}`)}
-						alt={`${hero.displayName} portrait`}
-						width={hero.width}
-						height={hero.height}
-						loading="lazy"
-					/>{/snippet}
-				{#if original}
-					<!-- eslint-disable svelte/no-navigation-without-resolve -- a full-size image file, not an app route -->
-					<a
-						class="portrait"
-						href={original}
-						target="_blank"
-						rel="noreferrer"
-						aria-label={`Open ${hero.displayName} original portrait`}>{@render thumbnail()}</a
-					>
-					<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				{:else}
-					<div class="portrait">{@render thumbnail()}</div>
+	<section class="hero-results" aria-labelledby="hero-results-title">
+		<h2 id="hero-results-title">
+			{results.collection === 'selected' ? 'Selected heroes' : 'Hero portraits'}
+		</h2>
+		{#if results.collection === 'selected'}
+			<p class="selection-note">
+				32 visual favorites, chosen for distinctive silhouettes, color palettes, and character.
+			</p>
+		{/if}
+		<div class="gallery-toolbar">
+			<div class="results-heading" aria-live="polite">
+				<p>
+					<strong>{results.total}</strong>
+					{results.total === 1 ? 'hero' : 'heroes'}{results.query
+						? ` matching “${results.query}”`
+						: ''}
+				</p>
+				{#if results.pageCount > 1}
+					<span>{results.first}–{results.last} · Page {results.page} of {results.pageCount}</span>
 				{/if}
-				<div class="caption">
-					<p class:approved={hero.collection === 'approved'} class="status">{hero.status}</p>
-					<h2>{hero.displayName}</h2>
-				</div>
-			</article>
-		{/each}
-	</div>
-	{#if results.total === 0}<div class="empty">
-			<h2>No heroes match this search.</h2>
-			<p>Try a shorter name, another hair or wardrobe detail, or all collections.</p>
-			<a href={resolve('/wiki/heroes')}>Show all 736 heroes →</a>
-		</div>{/if}
-	{@render pagination()}
+			</div>
+			<div class="display-controls" role="group" aria-label="Gallery display">
+				<label>
+					<span>Heroes per page</span>
+					<select
+						value={String(results.pageSize)}
+						onchange={(event) => changeDisplay('pageSize', event.currentTarget.value)}
+					>
+						{#each HERO_PAGE_SIZES as size (size)}<option value={String(size)}>{size}</option
+							>{/each}
+					</select>
+				</label>
+				<label>
+					<span>Columns</span>
+					<select
+						value={results.columns}
+						onchange={(event) => changeDisplay('columns', event.currentTarget.value)}
+					>
+						{#each HERO_COLUMNS as columns (columns)}<option value={columns}
+								>{columns === 'auto' ? 'Auto' : columns}</option
+							>{/each}
+					</select>
+				</label>
+			</div>
+		</div>
+
+		{#snippet pagination()}
+			{#if results.pageCount > 1}
+				<nav class="pagination" aria-label="Hero archive pages">
+					{#if results.previousHref}<a href={results.previousHref} rel="prev">← Previous</a
+						>{:else}<span>← Previous</span>{/if}
+					<span>Page {results.page} / {results.pageCount}</span>
+					{#if results.nextHref}<a href={results.nextHref} rel="next">Next →</a>{:else}<span
+							>Next →</span
+						>{/if}
+				</nav>
+			{/if}
+		{/snippet}
+		{@render pagination()}
+		<div
+			class="portraits"
+			style:--hero-columns={results.columns === 'auto'
+				? null
+				: `repeat(${results.columns}, minmax(0, 1fr))`}
+		>
+			{#each results.heroes as hero, index (hero.heroId)}
+				<article>
+					<div class="portrait">
+						<ArtworkThumbnail
+							src={gallery[index].src}
+							alt={gallery[index].alt}
+							width={hero.width}
+							height={hero.height}
+							aspectRatio="2 / 3"
+							onclick={(event) => viewer.openAt(index, event.currentTarget)}
+						/>
+					</div>
+					<div class="caption">
+						{#if results.collection === 'all' || hero.collection !== 'approved'}
+							<p class:approved={hero.collection === 'approved'} class="status">{hero.status}</p>
+						{/if}
+						<h3>{hero.displayName}</h3>
+					</div>
+				</article>
+			{/each}
+		</div>
+		{#if results.total === 0}<div class="empty">
+				<h3>No heroes match this search.</h3>
+				<p>Try a shorter name or another collection.</p>
+				<a href={resolve('/wiki/heroes?collection=all')}>Show all collections →</a>
+			</div>{/if}
+		{@render pagination()}
+	</section>
+	<ArtworkDialog bind:this={viewer} images={gallery} />
+
 	<footer>
 		<a
 			href="https://github.com/jmoraispk/summonlab/blob/codex/public-archive-readme/docs/readme-gallery/hero-archive.md"
@@ -152,14 +228,6 @@
 		max-width: 55rem;
 		margin-bottom: 2rem;
 	}
-	.eyebrow {
-		color: #c58b57;
-		font:
-			0.7rem ui-monospace,
-			monospace;
-		letter-spacing: 0.17em;
-		text-transform: uppercase;
-	}
 	h1 {
 		margin: 0.8rem 0 1.2rem;
 		font:
@@ -167,17 +235,27 @@
 			serif;
 		letter-spacing: -0.045em;
 	}
-	.intro {
-		color: #d9cbb7;
-		font:
-			1.15rem/1.7 Georgia,
-			serif;
+	.collections {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
 	}
-	.note {
-		color: #aaa08e;
+	.collections a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0.5rem 0.9rem;
+		border: 1px solid var(--line);
 		font:
-			0.9rem/1.6 Georgia,
-			serif;
+			0.8rem/1.4 ui-monospace,
+			monospace;
+	}
+	.collections a:hover,
+	.collections a[aria-current='page'] {
+		border-color: #bb7746;
+		background: #21180f;
+		color: var(--paper);
+		text-decoration: none;
 	}
 	form {
 		display: flex;
@@ -226,13 +304,44 @@
 		font-weight: bold;
 		cursor: pointer;
 	}
+	.hero-results {
+		margin-top: 2rem;
+	}
+	.hero-results h2 {
+		margin: 0;
+		font:
+			400 2rem/1.15 Georgia,
+			serif;
+	}
+	.selection-note {
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+		font:
+			1rem/1.5 Georgia,
+			serif;
+	}
+	.gallery-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 0.85rem;
+		margin: 1rem 0;
+	}
+	.display-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+	.display-controls label {
+		flex: 1 1 auto;
+	}
 	.results-heading {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 0.5rem;
-		margin-top: 1.5rem;
 	}
 	.results-heading p {
 		margin: 0;
@@ -273,7 +382,7 @@
 	}
 	.portraits {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+		grid-template-columns: var(--hero-columns, repeat(auto-fill, minmax(min(100%, 12rem), 1fr)));
 		gap: 1.2rem;
 	}
 	article {
@@ -282,24 +391,15 @@
 		background: #110f0a;
 	}
 	.portrait {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		aspect-ratio: 2/3;
-		background: radial-gradient(ellipse, #30291c, #15120c);
-		overflow: hidden;
-	}
-	img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
+		--artwork-thumbnail-background: #15120c;
+		--artwork-thumbnail-focus: #d9ab79;
+		aspect-ratio: 2 / 3;
 	}
 	.caption {
-		padding: 1rem;
+		container-type: inline-size;
+		padding: clamp(0.4rem, 1vw, 0.85rem);
 	}
 	.status {
-		min-height: 2.8em;
 		margin: 0;
 		color: #a99b87;
 		font:
@@ -309,10 +409,10 @@
 	.status.approved {
 		color: #c6b983;
 	}
-	h2 {
-		margin: 0.5rem 0 0.7rem;
+	h3 {
+		margin: 0;
 		font:
-			1.35rem/1.2 Georgia,
+			clamp(0.8rem, 9cqi, 1.35rem)/1.2 Georgia,
 			serif;
 		overflow-wrap: anywhere;
 	}
@@ -341,18 +441,8 @@
 			padding: 2rem 1rem;
 		}
 		.portraits {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: var(--hero-columns, repeat(2, minmax(0, 1fr)));
 			gap: 0.65rem;
-		}
-		.caption {
-			padding: 0.7rem;
-		}
-		h2 {
-			font-size: 1.12rem;
-		}
-		.status {
-			min-height: 4.5em;
-			font-size: 0.6rem;
 		}
 		form button {
 			width: 100%;

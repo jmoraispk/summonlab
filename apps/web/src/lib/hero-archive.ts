@@ -1,20 +1,27 @@
+import { SELECTED_HERO_IDS } from './hero-archive-selection';
+
 export type HeroArchiveEntry = {
 	heroId: string;
 	displayName: string;
 	collection: string;
 	status: string;
-	/** Root-relative path of the full-size original, or null when only the thumbnail survives. */
+	/** Root-relative path of the retained display portrait. */
 	originalPath: string | null;
+	/** Repository path of the approved master portrait. */
+	sourcePath: string | null;
 	thumbnail: string;
 	width: number;
 	height: number;
 	search: string;
 };
 
-const pageSize = 24;
+export const HERO_PAGE_SIZES = [24, 48, 100, 200] as const;
+export const HERO_COLUMNS = ['auto', '1', '2', '3', '4', '5', '6'] as const;
+const selectedOrder = new Map<string, number>(SELECTED_HERO_IDS.map((id, index) => [id, index]));
 const collections = [
-	{ id: 'all', label: 'All collections', count: 736 },
 	{ id: 'approved', label: 'Approved roster', count: 200 },
+	{ id: 'selected', label: 'Selected heroes', count: SELECTED_HERO_IDS.length },
+	{ id: 'all', label: 'All collections', count: 736 },
 	{ id: 'candidates', label: 'Historical candidates', count: 471 },
 	{ id: 'studies', label: 'Earlier studies and playtests', count: 62 },
 	{ id: 'prototypes', label: 'Combat prototypes', count: 3 }
@@ -22,16 +29,25 @@ const collections = [
 
 export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchParams) {
 	const query = (params.get('q') ?? '').trim().slice(0, 160);
-	const requestedCollection = params.get('collection') ?? 'all';
-	const collection = collections.some((entry) => entry.id === requestedCollection)
-		? requestedCollection
-		: 'all';
+	const collection =
+		collections.find((entry) => entry.id === params.get('collection'))?.id ?? 'approved';
+	const pageSize = HERO_PAGE_SIZES.find((size) => String(size) === params.get('pageSize')) ?? 200;
+	const columns = HERO_COLUMNS.find((choice) => choice === params.get('columns')) ?? 'auto';
 	const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
 	const matches = index.filter(
 		(hero) =>
-			(collection === 'all' || hero.collection === collection) &&
+			(collection === 'all' ||
+				hero.collection === collection ||
+				(collection === 'selected' &&
+					hero.collection === 'approved' &&
+					selectedOrder.has(hero.heroId))) &&
 			terms.every((term) => hero.search.includes(term))
 	);
+	if (collection === 'selected') {
+		matches.sort(
+			(left, right) => selectedOrder.get(left.heroId)! - selectedOrder.get(right.heroId)!
+		);
+	}
 	const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
 	const requestedPage = Number(params.get('page') ?? 1);
 	const page = Number.isFinite(requestedPage)
@@ -40,7 +56,9 @@ export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchPa
 	const pageHref = (number: number) => {
 		const params = new URLSearchParams();
 		if (query) params.set('q', query);
-		if (collection !== 'all') params.set('collection', collection);
+		params.set('collection', collection);
+		if (pageSize !== 200) params.set('pageSize', String(pageSize));
+		if (columns !== 'auto') params.set('columns', columns);
 		params.set('page', String(number));
 		return `?${params}`;
 	};
@@ -48,6 +66,8 @@ export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchPa
 		query,
 		collection,
 		collections,
+		pageSize,
+		columns,
 		page,
 		pageCount,
 		total: matches.length,
@@ -61,6 +81,7 @@ export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchPa
 			collection: hero.collection,
 			status: hero.status,
 			originalPath: hero.originalPath,
+			sourcePath: hero.sourcePath,
 			thumbnail: hero.thumbnail,
 			width: hero.width,
 			height: hero.height

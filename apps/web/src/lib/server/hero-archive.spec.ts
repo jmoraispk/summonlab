@@ -10,15 +10,19 @@ describe('public hero archive', () => {
 			}
 		} as Parameters<typeof load>[0]);
 		expect(data).toHaveProperty('index.length', 736);
-		expect(data).toHaveProperty('initial.heroes.length', 24);
-		expect(data).toHaveProperty('initial.pageCount', 31);
+		expect(data).toHaveProperty('initial.heroes.length', 200);
+		expect(data).toHaveProperty('initial.pageCount', 1);
 		expect(JSON.stringify(data)).not.toMatch(/identitySignature|sha256|targetGitBlob/);
 	});
 	it('keeps all 736 identities separate from the 200 approved roster', () => {
-		const all = searchHeroArchive(new URLSearchParams());
+		const approved = searchHeroArchive(new URLSearchParams());
+		expect(approved.collection).toBe('approved');
+		expect(approved.heroes).toHaveLength(200);
+		expect(approved.heroes.every((hero) => hero.collection === 'approved')).toBe(true);
+		const all = searchHeroArchive(new URLSearchParams('collection=all'));
 		expect(all.total).toBe(736);
-		expect(all.heroes).toHaveLength(24);
-		expect(all.pageCount).toBe(31);
+		expect(all.heroes).toHaveLength(200);
+		expect(all.pageCount).toBe(4);
 		expect(searchHeroArchive(new URLSearchParams('collection=approved')).total).toBe(200);
 		expect(searchHeroArchive(new URLSearchParams('collection=candidates')).total).toBe(471);
 		expect(searchHeroArchive(new URLSearchParams('collection=studies')).total).toBe(62);
@@ -27,22 +31,45 @@ describe('public hero archive', () => {
 
 	it('finds real names and recorded hair or wardrobe descriptions', () => {
 		for (const term of ['Eirar', 'Valu']) {
-			const result = searchHeroArchive(new URLSearchParams({ q: term }));
+			const result = searchHeroArchive(new URLSearchParams({ q: term, collection: 'all' }));
 			expect(result.heroes.some((hero) => hero.displayName.startsWith(term))).toBe(true);
 		}
-		expect(searchHeroArchive(new URLSearchParams('q=locs')).total).toBeGreaterThan(0);
-		expect(searchHeroArchive(new URLSearchParams('q=patchwork')).total).toBeGreaterThan(0);
+		expect(searchHeroArchive(new URLSearchParams('collection=all&q=locs')).total).toBeGreaterThan(
+			0
+		);
+		expect(
+			searchHeroArchive(new URLSearchParams('collection=all&q=patchwork')).total
+		).toBeGreaterThan(0);
 		expect(searchHeroArchive(new URLSearchParams('q=impossibleunknownhero')).total).toBe(0);
 	});
 
 	it('preserves filters in page links and bounds invalid page input', () => {
-		const page = searchHeroArchive(new URLSearchParams('collection=candidates&q=locs&page=2'));
+		const page = searchHeroArchive(
+			new URLSearchParams('collection=candidates&q=locs&page=2&pageSize=24&columns=3')
+		);
 		expect(page.page).toBe(2);
 		expect(page.previousHref).toContain('collection=candidates');
 		expect(page.previousHref).toContain('q=locs');
+		expect(page.previousHref).toContain('pageSize=24');
+		expect(page.previousHref).toContain('columns=3');
 		expect(searchHeroArchive(new URLSearchParams('page=-4')).page).toBe(1);
-		expect(searchHeroArchive(new URLSearchParams('page=999999')).page).toBe(31);
-		expect(searchHeroArchive(new URLSearchParams('page=NaN&collection=invalid')).total).toBe(736);
+		expect(searchHeroArchive(new URLSearchParams('page=999999')).page).toBe(1);
+		const invalid = searchHeroArchive(
+			new URLSearchParams('page=NaN&collection=invalid&pageSize=999&columns=10')
+		);
+		expect(invalid).toMatchObject({ total: 200, pageSize: 200, columns: 'auto' });
+	});
+
+	it('lists the curated 32 in review order with approved master art', () => {
+		const selected = searchHeroArchive(new URLSearchParams('collection=selected'));
+		expect(selected.total).toBe(32);
+		expect(new Set(selected.heroes.map((hero) => hero.heroId)).size).toBe(32);
+		expect(selected.heroes[0]?.displayName).toBe('Aear Soro');
+		expect(
+			selected.heroes.every(
+				(hero) => hero.collection === 'approved' && hero.sourcePath?.endsWith('/summon.png')
+			)
+		).toBe(true);
 	});
 
 	it('links only originals the site still serves, never GitHub', () => {

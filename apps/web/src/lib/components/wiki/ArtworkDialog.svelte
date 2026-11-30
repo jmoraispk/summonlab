@@ -15,7 +15,7 @@
 	let dismissStart: { x: number; y: number } | undefined;
 	// The original from the bucket, then GitHub's Git LFS copy, then the smaller preview.
 	const sources = $derived(
-		current
+		current?.sourcePath
 			? [
 					...new Set([
 						repositoryArtUrl(current.sourcePath),
@@ -23,7 +23,9 @@
 						current.src
 					])
 				]
-			: []
+			: current
+				? [current.src]
+				: []
 	);
 	let attempt = $state(0);
 	let previewFailed = $state(false);
@@ -190,10 +192,11 @@
 				onclick={() => navigate(1)}>›</button
 			>
 		</div>
-		{#if sourceFailed || !loaded}
+		{#if previewFailed || !loaded || (sourceFailed && current.sourcePath)}
 			<p aria-live="polite">
 				{#if previewFailed}Image unavailable.
 				{:else if loaded}Original image unavailable. Showing the smaller preview.
+				{:else if !current.sourcePath}Loading image…
 				{:else if sourceFailed}Loading preview…
 				{:else}Loading original image…{/if}
 			</p>
