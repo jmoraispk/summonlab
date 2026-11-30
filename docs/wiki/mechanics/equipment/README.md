@@ -16,9 +16,11 @@ capability.
 
 ## Approved visual archive
 
-The Equipment Database opens on all 21 approved complete armor sets, grouped from F through S.
-Each set links to its matching Head, Torso, Legs, and Boots artwork. Switch to **Individual items**
-in Armor to browse 84 armor pieces and seven shields, with 24 images per page. The Weapons section
+The Equipment Database opens with all 21 approved complete armor sets grouped from F through S.
+Select **Show per type** to group both sections by equipment type, with ranks ordered F through S
+inside each group. Each armor set links to its matching Head, Torso, Legs, and Boots artwork.
+Switch to **Individual items** in Armor to browse 84 armor pieces and seven shields. Individual
+armor items show 24 images per page in rank view and all matches in type view. The Weapons section
 shows all 49 weapon images and seven casting staffs in one gallery. Both sections support search
 and filters by rank and equipment class. Expand **Equipment rules and reference** for the mechanics
 and reference pages below.

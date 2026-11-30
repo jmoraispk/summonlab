@@ -6,15 +6,23 @@
 	import {
 		EQUIPMENT_PAGE_SIZE,
 		EQUIPMENT_RANKS,
+		EQUIPMENT_RANK_NAMES,
 		equipmentCatalogPage,
 		equipmentCatalogView,
-		type EquipmentCatalogFilters
+		groupEquipmentCatalog,
+		type EquipmentCatalogFilters,
+		type EquipmentCatalogGrouping
 	} from './equipment-visual-catalog-model';
 
 	let {
 		records,
-		section
-	}: { records: readonly EquipmentWikiRecord[]; section: 'armor' | 'weapons' } = $props();
+		section,
+		grouping
+	}: {
+		records: readonly EquipmentWikiRecord[];
+		section: 'armor' | 'weapons';
+		grouping: EquipmentCatalogGrouping;
+	} = $props();
 	type Filters = Omit<EquipmentCatalogFilters, 'view'>;
 	const emptyFilters: Filters = { q: '', rank: '', equipmentClass: '' };
 	let filters = $state<Filters>({ ...emptyFilters });
@@ -23,7 +31,9 @@
 	let searchInput: HTMLInputElement;
 	let resultCount: HTMLParagraphElement | undefined;
 	const view = $derived(section === 'armor' ? armorView : 'weapons');
-	const result = $derived(equipmentCatalogPage(records, { ...filters, view }, requestedPage));
+	const result = $derived(
+		equipmentCatalogPage(records, { ...filters, view }, requestedPage, grouping)
+	);
 	const classes = $derived([
 		...new Map(
 			records
@@ -31,21 +41,7 @@
 				.map((record) => [record.equipmentClass, record.className])
 		).entries()
 	]);
-	const groups = $derived(
-		EQUIPMENT_RANKS.map((rank) => ({
-			rank,
-			records: result.records.filter((record) => record.rank === rank)
-		})).filter((group) => group.records.length)
-	);
-	const rankNames: Record<string, string> = {
-		F: 'Common',
-		E: 'Uncommon',
-		D: 'Rare',
-		C: 'Epic',
-		B: 'Mythic',
-		A: 'Fabled',
-		S: 'Legendary'
-	};
+	const groups = $derived(groupEquipmentCatalog(result.records, grouping));
 	const hasFilters = $derived(Boolean(filters.q || filters.rank || filters.equipmentClass));
 	const resultLabel = $derived(
 		view === 'sets' ? 'complete set' : view === 'items' ? 'individual item' : 'weapon'
@@ -136,7 +132,7 @@
 			>
 				<option value="">All ranks</option>
 				{#each EQUIPMENT_RANKS as rank (rank)}<option value={rank}
-						>{rank} · {rankNames[rank]}</option
+						>{rank} · {EQUIPMENT_RANK_NAMES[rank]}</option
 					>{/each}
 			</select>
 		</label>
@@ -181,11 +177,11 @@
 		</p>
 	{/if}
 
-	{#each groups as group (group.rank)}
-		<section class="rank-group" aria-labelledby={`${section}-rank-${group.rank}`}>
-			<header class="rank-heading">
-				<h3 id={`${section}-rank-${group.rank}`}>Rank {group.rank}</h3>
-				<span>{rankNames[group.rank]}</span>
+	{#each groups as group (group.id)}
+		<section class="catalog-group" aria-labelledby={`${section}-${group.id}`}>
+			<header class="group-heading">
+				<h3 id={`${section}-${group.id}`}>{group.title}</h3>
+				{#if group.rarity}<span>{group.rarity}</span>{/if}
 			</header>
 			<div class="equipment-grid" class:set-grid={view === 'sets'}>
 				{#each group.records as record (record.assetKey)}
@@ -201,7 +197,10 @@
 							/>
 						</div>
 						<div class="card-copy">
-							<p class="class-label">{record.className} · Rank {record.rank}</p>
+							<p class="class-label">
+								{#if grouping === 'rank'}{record.className} ·
+								{/if}Rank {record.rank}
+							</p>
 							<h4>{record.name}</h4>
 							{#if record.integration === 'pending'}
 								<p class="pending-status">Approved artwork · gameplay integration pending</p>
@@ -268,7 +267,7 @@
 	label > span,
 	.search-control > label,
 	.result-count,
-	.rank-heading span,
+	.group-heading span,
 	.source-link {
 		font-family: ui-monospace, monospace;
 		font-size: 0.67rem;
@@ -378,10 +377,10 @@
 		margin: 1.3rem 0 0.5rem;
 		color: var(--accent);
 	}
-	.rank-group {
+	.catalog-group {
 		margin: 1.5rem 0 2rem;
 	}
-	.rank-heading {
+	.group-heading {
 		display: flex;
 		gap: 1rem;
 		align-items: baseline;
@@ -394,7 +393,7 @@
 			serif;
 		letter-spacing: -0.035em;
 	}
-	.rank-heading span {
+	.group-heading span {
 		color: var(--muted);
 	}
 	.equipment-grid {

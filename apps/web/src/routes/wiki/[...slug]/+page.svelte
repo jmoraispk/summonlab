@@ -1,5 +1,5 @@
 <script lang="ts">
-	import EquipmentVisualCatalog from '$lib/components/wiki/EquipmentVisualCatalog.svelte';
+	import EquipmentDatabase from '$lib/components/wiki/EquipmentDatabase.svelte';
 	import MonsterDatabase from '$lib/components/wiki/MonsterDatabase.svelte';
 	import MonsterFamily from '$lib/components/wiki/MonsterFamily.svelte';
 	import MonsterVisualMatrix from '$lib/components/wiki/MonsterVisualMatrix.svelte';
@@ -75,15 +75,7 @@
 		</footer>
 	{:else if data.equipmentWikiCatalog}
 		<article class="wiki-article catalog-article">
-			<header class="equipment-intro">
-				<h1 id="equipment">{data.wikiPage.title}</h1>
-				<nav aria-label="Equipment sections">
-					<a href="#armor">Armor</a>
-					<a href="#weapons">Weapons</a>
-				</nav>
-			</header>
-			<EquipmentVisualCatalog records={data.equipmentWikiCatalog} section="armor" />
-			<EquipmentVisualCatalog records={data.equipmentWikiCatalog} section="weapons" />
+			<EquipmentDatabase title={data.wikiPage.title} records={data.equipmentWikiCatalog} />
 			<details class="equipment-rules">
 				<summary>Equipment rules and reference</summary>
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- canonical repository Markdown is rendered by the server with raw HTML escaped -->
@@ -267,28 +259,6 @@
 	.wiki-article.catalog-article {
 		padding-top: clamp(2rem, 5vw, 4rem);
 	}
-	.equipment-intro {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1.2rem 2rem;
-		padding-bottom: 1.25rem;
-		border-bottom: 1px solid var(--line);
-	}
-	.equipment-intro h1 {
-		margin: 0;
-		font:
-			400 clamp(2.9rem, 6vw, 5.4rem)/0.95 Georgia,
-			serif;
-		letter-spacing: -0.05em;
-	}
-	.equipment-intro nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.equipment-intro a,
 	.equipment-rules summary {
 		color: #e5aa73;
 		font:
@@ -296,20 +266,10 @@
 			monospace;
 		cursor: pointer;
 	}
-	.equipment-intro a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0.5rem 1rem;
-		border: 1px solid var(--line);
-		text-decoration: none;
-	}
-	.equipment-intro a:hover,
 	.equipment-rules summary:hover {
 		background: #21180f;
 		color: var(--paper);
 	}
-	.equipment-intro a:focus-visible,
 	.equipment-rules summary:focus-visible {
 		outline: 2px solid #e5aa73;
 		outline-offset: 3px;

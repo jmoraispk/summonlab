@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { getEquipmentWikiCatalog } from '$lib/server/equipment-wiki-catalog';
 
-import { equipmentCatalogPage, filterEquipmentCatalog } from './equipment-visual-catalog-model';
+import {
+	equipmentCatalogPage,
+	filterEquipmentCatalog,
+	groupEquipmentCatalog
+} from './equipment-visual-catalog-model';
 
 const records = getEquipmentWikiCatalog();
 
@@ -102,5 +106,40 @@ describe('equipment gallery filters', () => {
 		expect(last.page).toBe(4);
 		expect(last.records).toHaveLength(19);
 		expect(equipmentCatalogPage(records, { ...filters, view: 'sets' }, 1).records).toHaveLength(21);
+	});
+
+	it('keeps the full armor family together in type view', () => {
+		const filters = { view: 'items' as const, q: '', rank: '', equipmentClass: 'heavy-armor' };
+		const result = equipmentCatalogPage(records, filters, 1, 'type');
+		expect(result.records).toHaveLength(28);
+		const [group] = groupEquipmentCatalog(result.records, 'type');
+		expect(group.title).toBe('Heavy Armor');
+		expect(group.records).toHaveLength(28);
+	});
+
+	it('groups weapons by type and orders each type from F to S', () => {
+		const filters = { view: 'weapons' as const, q: '', rank: '', equipmentClass: '' };
+		const groups = groupEquipmentCatalog(equipmentCatalogPage(records, filters, 1).records, 'type');
+		expect(groups.map((group) => group.title)).toEqual([
+			'Axe',
+			'Bow',
+			'Dagger',
+			'Greatsword',
+			'Mace',
+			'Spear',
+			'Staff',
+			'Sword'
+		]);
+		for (const group of groups) {
+			expect(group.records.map((record) => record.rank)).toEqual([
+				'F',
+				'E',
+				'D',
+				'C',
+				'B',
+				'A',
+				'S'
+			]);
+		}
 	});
 });

@@ -40,9 +40,25 @@ for (const width of [1440, 390]) {
 		await expect(page).toHaveURL('/summonlab/wiki/mechanics/equipment/');
 		await expect(page.getByRole('heading', { level: 1, name: 'Equipment Database' })).toBeVisible();
 		const armor = page.getByRole('region', { name: 'Armor', exact: true });
+		const weapons = page.getByRole('region', { name: 'Weapons', exact: true });
+		const perRank = page.getByRole('button', { name: 'Show per rank' });
+		const perType = page.getByRole('button', { name: 'Show per type' });
+		await expect(perRank).toHaveAttribute('aria-pressed', 'true');
 		await expect(armor.locator('.equipment-card')).toHaveCount(21);
 		await expect(armor.getByRole('img').first()).toHaveJSProperty('naturalHeight', 768);
+		await perType.press('Enter');
+		await expect(perType).toHaveAttribute('aria-pressed', 'true');
+		const heavyArmor = armor.getByRole('region', { name: 'Heavy Armor', exact: true });
+		const daggers = weapons.getByRole('region', { name: 'Dagger', exact: true });
+		await expect(heavyArmor.locator('.equipment-card')).toHaveCount(7);
+		await expect(daggers.locator('.equipment-card')).toHaveCount(7);
+		await expect(daggers.locator('.class-label').first()).toContainText('Rank F');
+		await expect(daggers.locator('.class-label').last()).toContainText('Rank S');
 		await armor.getByRole('button', { name: 'Individual items' }).press('Enter');
+		await expect(heavyArmor.locator('.equipment-card')).toHaveCount(28);
+		await perRank.click();
+		await expect(armor.getByRole('region', { name: 'Rank F', exact: true })).toBeVisible();
+		await expect(armor.locator('.equipment-card')).toHaveCount(24);
 		await expect(armor.getByRole('status')).toContainText('91 individual items');
 		await page
 			.getByRole('navigation', { name: 'Equipment sections' })
@@ -51,7 +67,6 @@ for (const width of [1440, 390]) {
 			})
 			.click();
 		await expect(page).toHaveURL(/#weapons$/u);
-		const weapons = page.getByRole('region', { name: 'Weapons', exact: true });
 		await expect(weapons.getByRole('heading', { level: 2, name: 'Weapons' })).toBeInViewport();
 		await expect(weapons.locator('.equipment-card')).toHaveCount(56);
 		await expect(weapons.getByRole('heading', { name: 'Rank S', exact: true })).toBeVisible();
