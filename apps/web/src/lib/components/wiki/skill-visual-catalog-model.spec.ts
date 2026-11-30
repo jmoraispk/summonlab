@@ -24,6 +24,7 @@ function record(
 		name: fields.name,
 		domain: fields.domain,
 		family: fields.family,
+		rarity: 'F',
 		labels: fields.labels,
 		type: fields.type,
 		acquisition: fields.acquisition,

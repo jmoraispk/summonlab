@@ -2,4 +2,8 @@
 
 Wiki ID: `skills.visual-catalog`
 
-This permanent catalog joins all 456 candidate skill emblems to their canonical Domain → Family ownership, authored compatibility labels, mechanics text, motif lineage, and production provenance; return to the [Skills index](README.md) or read the [skill framework](framework.md) for the taxonomy rules behind the collection.
+This catalog groups skill emblems by rarity from F through S by default. **Show per type** groups
+them by domain and family, with ranks in order within each family. Select an emblem to enlarge its
+original artwork and browse the gallery. Cards include compatibility labels, mechanics, motif
+lineage, and production provenance. See the [Skills index](README.md) or the
+[skill framework](framework.md) for the taxonomy rules.

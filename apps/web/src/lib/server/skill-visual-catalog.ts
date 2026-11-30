@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { base } from '$app/paths';
+import { SkillIconRaritySchema, type SkillIconRarity } from '@summonlab/contracts';
 
 import canonicalCatalogSource from '../../../../../assets/wiki/skills/icon-production-v2/catalog.json';
 import canonicalCatalogRaw from '../../../../../assets/wiki/skills/icon-production-v2/catalog.json?raw';
@@ -26,6 +27,7 @@ export interface SkillVisualCatalogRecord {
 	readonly name: string;
 	readonly domain: SkillDomain;
 	readonly family: string;
+	readonly rarity: SkillIconRarity;
 	readonly labels: readonly { readonly namespace: SkillLabelNamespace; readonly value: string }[];
 	readonly type: SkillType;
 	readonly acquisition: string;
@@ -258,6 +260,7 @@ export function buildSkillVisualCatalog(
 			name: string(record.name, 'canonical name'),
 			domain: skillDomain,
 			family: string(record.family, 'canonical family'),
+			rarity: SkillIconRaritySchema.parse(record.rarity),
 			labels: labels(record.labels),
 			type: skillType(record.type),
 			acquisition: string(record.requires, 'canonical acquisition'),

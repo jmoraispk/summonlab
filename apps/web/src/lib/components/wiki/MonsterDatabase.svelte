@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import MonsterArtwork from './MonsterArtwork.svelte';
-	import type { MonsterArtworkImage } from './monster-artwork';
+	import type { ArtworkImage } from './artwork-image';
 
 	type Variant = {
 		affinity: string;
@@ -33,7 +33,7 @@
 	const coordinateCount = $derived(formCount * 5);
 	const normalVariant = (form: Form) =>
 		form.variants.find((variant) => variant.affinity === 'normal');
-	const gallery = $derived<MonsterArtworkImage[]>(
+	const gallery = $derived<ArtworkImage[]>(
 		families.flatMap((family) =>
 			family.forms.flatMap((form) => {
 				const variant = normalVariant(form);

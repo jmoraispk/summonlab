@@ -157,15 +157,16 @@ frameless so a frame can be replaced without regenerating the artwork.
 
 The permanent skill visual catalog is the deliberate exception to the wiki's usual flat-ledger
 density: it may use four image-bearing cards per row above 64rem of catalog content width so readers
-can compare all 456 canonical skill emblems. Its component establishes an inline-size container so
+can compare the canonical skill emblems. Its component establishes an inline-size container so
 the grid responds to the space left by the 22rem wiki shell, not to the raw viewport. It steps down
 to three columns from 52–64rem, two from 30–52rem, and one below 30rem; family pages remain flat
 tables and the taxonomy root remains the three-circle tree.
 
 Each card reserves a square image well with a solid `#090805` background and contains the complete
-512×512 framed image. Never use the checkerboard review background on this public wiki surface.
-Rarity remains communicated by the integrated frame and must not be duplicated as card text.
-Cards stay square-edged and flat, separated by fine rules without glass, gradients, or shadows.
+512×512 framed image. Rarity is shown by the integrated frame and by group headings in the default
+rank view. Type view groups skills by domain and family, with F–S order within each family. Cards
+stay square-edged and flat, separated by fine rules. Selecting an emblem opens its original artwork
+in the shared gallery viewer.
 
 ### Equipment Database
 
@@ -175,13 +176,14 @@ matching item in F–S rank order. Wide layouts display three portrait wells per
 sets. Armor pieces, shields, weapons, and staffs use square wells. Armor switches between sets and
 individual items, with pagination for individual items in rank view. Weapons shows all matching
 artwork with its own filters. Section links put both galleries within reach on narrow screens,
-and the equipment rules remain an optional disclosure after the artwork.
+and the equipment rules remain an optional disclosure after the artwork. Selecting a thumbnail
+opens the approved original in the shared gallery viewer.
 
 ### Forms and overlays
 
-The archive search uses the established native search field. New authored overlays are not created
-for reference-only interactions. Any future modal must be app-owned, semantically named, and
-keyboard complete rather than using browser alert, confirm, or prompt.
+The archive search uses the established native search field. Monster, equipment, and skill
+artwork use the same named gallery dialog with zoom, next and previous controls, and keyboard
+support. The viewer uses the gallery's current order and restores focus to the opening thumbnail.
 
 ### Iconography
 

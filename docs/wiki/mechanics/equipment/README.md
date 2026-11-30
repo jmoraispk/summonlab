@@ -27,9 +27,8 @@ and reference pages below.
 
 The archive covers the 161 approved material-equipment images (140 individual items and 21
 complete-set references) plus seven approved Greatsword images. Greatsword artwork approval does
-not imply gameplay integration; those seven images are labeled as integration pending. Complete-set
-references do not imply implemented set bonuses. Original approved PNG links remain available on
-every card.
+not imply gameplay integration. Complete-set references do not imply implemented set bonuses.
+Select an image to open its original approved artwork in the gallery viewer.
 
 The gallery reuses the existing 140 runtime detail images. Its 28 additional wiki previews are
 source-hash-bound WebP exports: 21 complete sets at 512 × 768 and seven Greatswords at 512 × 512.

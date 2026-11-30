@@ -139,7 +139,7 @@ test('moves focus without scrolling through every appended result window', async
 		[240, 360],
 		[360, 457]
 	] as const) {
-		const firstAppendedHeading = catalog.locator('.skill-card h2').nth(before);
+		const firstAppendedHeading = catalog.locator('.skill-card h3').nth(before);
 		const loadMore = catalog.getByRole('button', { name: /load \d+ more/i });
 		await loadMore.focus();
 		const scrollBefore = await page.evaluate(() => window.scrollY);
@@ -151,7 +151,7 @@ test('moves focus without scrolling through every appended result window', async
 	}
 
 	await expect(catalog.getByRole('button', { name: /load \d+ more/i })).toHaveCount(0);
-	await expect(catalog.locator('.skill-card h2').nth(360)).toBeFocused();
+	await expect(catalog.locator('.skill-card h3').nth(360)).toBeFocused();
 });
 
 test('settles production hydration promptly without browser errors', async ({ page }, testInfo) => {

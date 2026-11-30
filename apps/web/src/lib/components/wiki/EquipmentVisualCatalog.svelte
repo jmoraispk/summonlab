@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { repositoryArtLink } from '$lib/asset-url';
 	import { tick } from 'svelte';
 	import type { EquipmentWikiRecord } from '$lib/server/equipment-wiki-catalog';
+	import ArtworkDialog from './ArtworkDialog.svelte';
+	import ArtworkThumbnail from './ArtworkThumbnail.svelte';
 
 	import {
 		EQUIPMENT_PAGE_SIZE,
@@ -42,6 +43,16 @@
 		).entries()
 	]);
 	const groups = $derived(groupEquipmentCatalog(result.records, grouping));
+	const gallery = $derived(
+		groups.flatMap((group) =>
+			group.records.map((record) => ({
+				src: record.image.publicPath,
+				sourcePath: record.sourcePath,
+				alt: record.name
+			}))
+		)
+	);
+	let viewer: ReturnType<typeof ArtworkDialog>;
 	const hasFilters = $derived(Boolean(filters.q || filters.rank || filters.equipmentClass));
 	const resultLabel = $derived(
 		view === 'sets' ? 'complete set' : view === 'items' ? 'individual item' : 'weapon'
@@ -187,13 +198,17 @@
 				{#each group.records as record (record.assetKey)}
 					<article class="equipment-card">
 						<div class="image-well" class:portrait={record.role === 'armor-set-reference'}>
-							<img
+							<ArtworkThumbnail
 								src={record.image.publicPath}
-								alt={`${record.name}, approved equipment artwork`}
+								alt={record.name}
 								width={record.image.width}
 								height={record.image.height}
-								loading="lazy"
-								decoding="async"
+								aspectRatio={record.role === 'armor-set-reference' ? '2 / 3' : '1'}
+								onclick={(event) =>
+									viewer.openAt(
+										gallery.findIndex((image) => image.sourcePath === record.sourcePath),
+										event.currentTarget
+									)}
 							/>
 						</div>
 						<div class="card-copy">
@@ -202,9 +217,6 @@
 								{/if}Rank {record.rank}
 							</p>
 							<h4>{record.name}</h4>
-							{#if record.integration === 'pending'}
-								<p class="pending-status">Approved artwork · gameplay integration pending</p>
-							{/if}
 							{#if record.pieces.length}
 								<div
 									class="piece-links"
@@ -218,10 +230,6 @@
 									{/each}
 								</div>
 							{/if}
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external original file -->
-							<a class="source-link" href={repositoryArtLink(record.sourcePath)}
-								>Original approved PNG ↗</a
-							>
 						</div>
 					</article>
 				{/each}
@@ -242,6 +250,7 @@
 		</nav>
 	{/if}
 </section>
+<ArtworkDialog bind:this={viewer} images={gallery} />
 
 <style>
 	.equipment-catalog {
@@ -267,8 +276,7 @@
 	label > span,
 	.search-control > label,
 	.result-count,
-	.group-heading span,
-	.source-link {
+	.group-heading span {
 		font-family: ui-monospace, monospace;
 		font-size: 0.67rem;
 		letter-spacing: 0.09em;
@@ -413,17 +421,13 @@
 		background: #0c0b08;
 	}
 	.image-well {
+		--artwork-thumbnail-background: #090805;
+		--artwork-thumbnail-focus: var(--accent);
 		aspect-ratio: 1;
 		background: #090805;
 	}
 	.image-well.portrait {
 		aspect-ratio: 2 / 3;
-	}
-	img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
 	}
 	.card-copy {
 		display: flex;
@@ -455,20 +459,6 @@
 		padding: 0.4rem 0.6rem;
 		font-size: 0.63rem;
 	}
-	.pending-status {
-		margin: 0 0 1rem;
-		color: var(--accent);
-		font:
-			0.72rem/1.5 ui-monospace,
-			monospace;
-	}
-	.source-link {
-		align-self: start;
-		margin-top: auto;
-		color: var(--muted);
-		font-size: 0.57rem;
-		text-underline-offset: 0.25em;
-	}
 	.pagination {
 		display: flex;
 		align-items: center;
@@ -491,8 +481,7 @@
 	}
 	button:focus-visible,
 	input:focus-visible,
-	select:focus-visible,
-	a:focus-visible {
+	select:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 3px;
 	}

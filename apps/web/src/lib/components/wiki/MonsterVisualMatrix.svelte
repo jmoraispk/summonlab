@@ -2,7 +2,7 @@
 	import { repositoryArtLink } from '$lib/asset-url';
 	import { resolve } from '$app/paths';
 	import MonsterArtwork from './MonsterArtwork.svelte';
-	import type { MonsterArtworkImage } from './monster-artwork';
+	import type { ArtworkImage } from './artwork-image';
 
 	type Variant = {
 		affinity: string;
@@ -25,7 +25,7 @@
 	let { monster }: { monster: Monster } = $props();
 
 	const label = (value: string) => value[0]?.toUpperCase() + value.slice(1);
-	const gallery = $derived<MonsterArtworkImage[]>(
+	const gallery = $derived<ArtworkImage[]>(
 		monster.variants.map((variant) => ({
 			src: variant.thumbnailPath,
 			sourcePath: variant.sourcePath,

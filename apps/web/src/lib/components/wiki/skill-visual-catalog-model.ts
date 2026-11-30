@@ -17,7 +17,34 @@ export const EMPTY_SKILL_CATALOG_FILTERS: SkillCatalogFilters = Object.freeze({
 }) as SkillCatalogFilters;
 
 const DOMAINS = ['Martial', 'Magical', 'Craft'] as const;
+const RANKS: readonly SkillVisualCatalogRecord['rarity'][] = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 type SkillCatalogDomain = (typeof DOMAINS)[number];
+
+export function groupSkillVisualCatalog(
+	records: readonly SkillVisualCatalogRecord[],
+	grouping: 'rank' | 'type'
+) {
+	const ranks = RANKS.map((rarity) => ({
+		title: `Rank ${rarity}`,
+		records: records.filter((record) => record.rarity === rarity)
+	})).filter((group) => group.records.length > 0);
+	if (grouping === 'rank') return ranks;
+
+	const ordered = ranks.flatMap((group) => group.records);
+	return DOMAINS.flatMap((domain) => {
+		const families = new Map<string, SkillVisualCatalogRecord[]>();
+		for (const skill of ordered) {
+			if (skill.domain !== domain) continue;
+			const family = families.get(skill.family) ?? [];
+			family.push(skill);
+			families.set(skill.family, family);
+		}
+		return [...families.keys()].sort().map((family) => ({
+			title: `${domain} · ${family}`,
+			records: families.get(family)!
+		}));
+	});
+}
 
 function normalizedText(value: string): string {
 	return value.toLocaleLowerCase('en').replace(/\s+/gu, ' ').trim();

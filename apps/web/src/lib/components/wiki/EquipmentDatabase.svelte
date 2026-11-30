@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { EquipmentWikiRecord } from '$lib/server/equipment-wiki-catalog';
+	import CatalogGrouping from './CatalogGrouping.svelte';
 	import EquipmentVisualCatalog from './EquipmentVisualCatalog.svelte';
 	import type { EquipmentCatalogGrouping } from './equipment-visual-catalog-model';
 
@@ -10,14 +11,11 @@
 <header class="equipment-intro">
 	<h1 id="equipment">{title}</h1>
 	<div class="equipment-actions">
-		<div class="grouping-controls" role="group" aria-label="Equipment grouping">
-			<button type="button" aria-pressed={grouping === 'rank'} onclick={() => (grouping = 'rank')}>
-				Show per rank
-			</button>
-			<button type="button" aria-pressed={grouping === 'type'} onclick={() => (grouping = 'type')}>
-				Show per type
-			</button>
-		</div>
+		<CatalogGrouping
+			{grouping}
+			label="Equipment grouping"
+			onchange={(value) => (grouping = value)}
+		/>
 		<nav aria-label="Equipment sections">
 			<a href="#armor">Armor</a>
 			<a href="#weapons">Weapons</a>
@@ -44,7 +42,6 @@
 		letter-spacing: -0.05em;
 	}
 	.equipment-actions,
-	.grouping-controls,
 	nav {
 		display: flex;
 		flex-wrap: wrap;
@@ -56,8 +53,7 @@
 		justify-content: space-between;
 		gap: 0.75rem 1rem;
 	}
-	a,
-	button {
+	a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 2.75rem;
@@ -71,18 +67,12 @@
 		text-decoration: none;
 		cursor: pointer;
 	}
-	button {
-		border-radius: 0.2rem;
-	}
-	a:hover,
-	button:hover,
-	button[aria-pressed='true'] {
+	a:hover {
 		border-color: #bb7746;
 		background: #21180f;
 		color: var(--paper);
 	}
-	a:focus-visible,
-	button:focus-visible {
+	a:focus-visible {
 		outline: 2px solid #e5aa73;
 		outline-offset: 3px;
 	}

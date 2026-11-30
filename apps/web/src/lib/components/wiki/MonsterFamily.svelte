@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import MonsterArtwork from './MonsterArtwork.svelte';
-	import type { MonsterArtworkImage } from './monster-artwork';
+	import type { ArtworkImage } from './artwork-image';
 
 	type Affinity = 'normal' | 'fire' | 'earth' | 'wind' | 'water';
 
@@ -44,7 +44,7 @@
 
 	const affinities = ['normal', 'fire', 'earth', 'wind', 'water'] as const;
 	const label = (value: string) => value[0]?.toUpperCase() + value.slice(1);
-	const gallery = $derived<MonsterArtworkImage[]>(
+	const gallery = $derived<ArtworkImage[]>(
 		family.forms.flatMap((form) => {
 			const variant = form.variants.find(({ affinity }) => affinity === selectedAffinity);
 			return variant

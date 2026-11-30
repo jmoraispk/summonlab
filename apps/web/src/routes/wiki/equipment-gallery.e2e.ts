@@ -40,10 +40,25 @@ test('browses approved full sets, rank filters, individual pieces, and Greatswor
 	await expect(gallery.getByText('Page 2 of 4', { exact: true })).toBeVisible();
 	await expect(
 		weapons.getByText('Approved artwork · gameplay integration pending', { exact: true })
-	).toHaveCount(7);
-	await expect(
-		weapons.getByRole('link', { name: 'Original approved PNG' }).first()
-	).toHaveAttribute('href', /assets\/equipment\/approved\/two-handed-greatsword-v1/);
+	).toHaveCount(0);
+	await expect(weapons.getByRole('link', { name: 'Original approved PNG' })).toHaveCount(0);
+	const png = Buffer.from(
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+		'base64'
+	);
+	await page.route('**/assets/equipment/approved/two-handed-greatsword-v1/**/*.png', (route) =>
+		route.fulfill({ contentType: 'image/png', body: png })
+	);
+	const opener = weapons.getByRole('button', { name: /^Enlarge .*Greatsword/u }).first();
+	await opener.click();
+	const viewer = page.getByRole('dialog');
+	await expect(viewer.getByRole('img')).toHaveAttribute(
+		'src',
+		/\/two-handed-greatsword-v1\/.*\.png$/u
+	);
+	await expect(viewer.getByRole('img')).toHaveJSProperty('naturalWidth', 1);
+	await page.keyboard.press('Escape');
+	await expect(opener).toBeFocused();
 	const images = weapons.locator('img');
 	for (const image of await images.all()) {
 		await image.scrollIntoViewIfNeeded();

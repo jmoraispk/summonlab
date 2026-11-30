@@ -24,10 +24,10 @@ describe('skill visual catalog', () => {
 		expect(Object.isFrozen(records)).toBe(true);
 	});
 
-	it('does not expose rarity or rank through the wiki model', () => {
-		const record = getSkillVisualCatalog()[0]!;
-		expect(record).not.toHaveProperty('rarity');
-		expect(record).not.toHaveProperty('rank');
+	it('exposes the canonical rarity used to group emblems by rank', () => {
+		const records = getSkillVisualCatalog();
+		expect(records.find((record) => record.name === 'Swordsmanship')?.rarity).toBe('F');
+		expect(records.filter((record) => record.rarity === 'S')).toHaveLength(12);
 	});
 
 	it('resolves visual parents from the unified catalog', () => {

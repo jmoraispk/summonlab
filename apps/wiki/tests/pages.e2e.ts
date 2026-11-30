@@ -74,10 +74,34 @@ for (const width of [1440, 390]) {
 		await weapons.getByLabel('Equipment class').selectOption('greatsword');
 		await expect(weapons.getByRole('status')).toContainText('7 weapons');
 		await expect(weapons.getByRole('img').first()).toHaveJSProperty('naturalWidth', 512);
+		const greatswordImage = weapons.getByRole('button', { name: /^Enlarge .*Greatsword/u }).first();
+		await greatswordImage.click();
+		const equipmentViewer = page.getByRole('dialog');
+		await equipmentViewer.getByRole('button', { name: 'Zoom in' }).click();
+		await expect(equipmentViewer.getByRole('status')).toHaveText('150%');
+		await equipmentViewer.getByRole('button', { name: 'Next image' }).click();
+		await expect(equipmentViewer.locator('.gallery-position')).toHaveText('2 / 7');
+		await expect(equipmentViewer.getByRole('img')).toHaveJSProperty('naturalWidth', 512);
+		await page.keyboard.press('Escape');
+		await expect(greatswordImage).toBeFocused();
 		if (width === 390) await page.getByRole('button', { name: 'Open index' }).click();
 		await shortcuts.getByRole('link', { name: 'Skills Database' }).click();
 		await expect(page).toHaveURL('/summonlab/wiki/mechanics/skills/visual-catalog/');
 		await expect(page.locator('.skill-catalog img').first()).toHaveJSProperty('naturalWidth', 512);
+		const skills = page.getByRole('region', { name: 'Skill visual catalog' });
+		await expect(skills.getByRole('button', { name: 'Show per rank' })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await expect(skills.getByRole('heading', { name: 'Rank F', exact: true })).toBeVisible();
+		await skills.getByRole('button', { name: 'Show per type' }).press('Enter');
+		const blade = skills.getByRole('region', { name: 'Martial · Blade', exact: true });
+		const swordsmanship = blade.getByRole('button', { name: 'Enlarge Swordsmanship skill emblem' });
+		await swordsmanship.click();
+		const skillViewer = page.getByRole('dialog', { name: 'Swordsmanship skill emblem' });
+		await expect(skillViewer.getByRole('img')).toHaveJSProperty('naturalWidth', 512);
+		await skillViewer.getByRole('button', { name: 'Close image' }).click();
+		await expect(swordsmanship).toBeFocused();
 		await expect(page.locator('.article-body')).toHaveCount(0);
 		if (width === 390) await page.getByRole('button', { name: 'Open index' }).click();
 		await index.getByRole('searchbox').fill('Monster bestiary');
