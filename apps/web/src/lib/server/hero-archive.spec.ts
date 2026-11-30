@@ -10,12 +10,14 @@ describe('public hero archive', () => {
 			}
 		} as Parameters<typeof load>[0]);
 		expect(data).toHaveProperty('index.length', 736);
-		expect(data).toHaveProperty('initial.heroes.length', 200);
+		expect(data).toHaveProperty('initial.collection', 'selected');
+		expect(data).toHaveProperty('initial.columns', '3');
+		expect(data).toHaveProperty('initial.heroes.length', 23);
 		expect(data).toHaveProperty('initial.pageCount', 1);
 		expect(JSON.stringify(data)).not.toMatch(/identitySignature|sha256|targetGitBlob/);
 	});
 	it('keeps all 736 identities separate from the 200 approved roster', () => {
-		const approved = searchHeroArchive(new URLSearchParams());
+		const approved = searchHeroArchive(new URLSearchParams('collection=approved'));
 		expect(approved.collection).toBe('approved');
 		expect(approved.heroes).toHaveLength(200);
 		expect(approved.heroes.every((hero) => hero.collection === 'approved')).toBe(true);
@@ -45,26 +47,29 @@ describe('public hero archive', () => {
 
 	it('preserves filters in page links and bounds invalid page input', () => {
 		const page = searchHeroArchive(
-			new URLSearchParams('collection=candidates&q=locs&page=2&pageSize=24&columns=3')
+			new URLSearchParams('collection=candidates&q=locs&page=2&pageSize=24&columns=4')
 		);
 		expect(page.page).toBe(2);
 		expect(page.previousHref).toContain('collection=candidates');
 		expect(page.previousHref).toContain('q=locs');
 		expect(page.previousHref).toContain('pageSize=24');
-		expect(page.previousHref).toContain('columns=3');
+		expect(page.previousHref).toContain('columns=4');
 		expect(searchHeroArchive(new URLSearchParams('page=-4')).page).toBe(1);
 		expect(searchHeroArchive(new URLSearchParams('page=999999')).page).toBe(1);
 		const invalid = searchHeroArchive(
 			new URLSearchParams('page=NaN&collection=invalid&pageSize=999&columns=10')
 		);
-		expect(invalid).toMatchObject({ total: 200, pageSize: 200, columns: 'auto' });
+		expect(invalid).toMatchObject({ total: 23, pageSize: 200, columns: '3' });
 	});
 
-	it('lists the curated 32 in review order with approved master art', () => {
+	it('lists the revised 23 in review order with approved master art', () => {
 		const selected = searchHeroArchive(new URLSearchParams('collection=selected'));
-		expect(selected.total).toBe(32);
-		expect(new Set(selected.heroes.map((hero) => hero.heroId)).size).toBe(32);
+		expect(selected.total).toBe(23);
+		expect(new Set(selected.heroes.map((hero) => hero.heroId)).size).toBe(23);
 		expect(selected.heroes[0]?.displayName).toBe('Aear Soro');
+		const removedPrefixes = /^(?:halia|raan|zelan|oru|kelan|galar|pera|ulor)-/u;
+		expect(selected.heroes.some((hero) => removedPrefixes.test(hero.heroId))).toBe(false);
+		expect(selected.heroes.some((hero) => hero.heroId === 'raar-wyren')).toBe(true);
 		expect(
 			selected.heroes.every(
 				(hero) => hero.collection === 'approved' && hero.sourcePath?.endsWith('/summon.png')

@@ -5,7 +5,13 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { HERO_COLUMNS, HERO_PAGE_SIZES, searchHeroArchive } from '$lib/hero-archive';
+	import {
+		HERO_COLUMNS,
+		HERO_DEFAULT_COLLECTION,
+		HERO_DEFAULT_COLUMNS,
+		HERO_PAGE_SIZES,
+		searchHeroArchive
+	} from '$lib/hero-archive';
 	import ArtworkDialog from '$lib/components/wiki/ArtworkDialog.svelte';
 	import ArtworkThumbnail from '$lib/components/wiki/ArtworkThumbnail.svelte';
 	let { data } = $props();
@@ -31,9 +37,9 @@
 
 	function collectionHref(collection: 'approved' | 'selected') {
 		const params = new SvelteURLSearchParams();
-		if (collection === 'selected') params.set('collection', collection);
+		if (collection !== HERO_DEFAULT_COLLECTION) params.set('collection', collection);
 		if (results.pageSize !== 200) params.set('pageSize', String(results.pageSize));
-		if (results.columns !== 'auto') params.set('columns', results.columns);
+		if (results.columns !== HERO_DEFAULT_COLUMNS) params.set('columns', results.columns);
 		return resolve(params.size ? `/wiki/heroes?${params}` : '/wiki/heroes');
 	}
 
@@ -66,12 +72,12 @@
 		<h1>The hero archive</h1>
 		<nav class="collections" aria-label="Hero galleries">
 			<a
-				href={collectionHref('approved')}
-				aria-current={results.collection === 'approved' ? 'page' : undefined}>Approved roster</a
-			>
-			<a
 				href={collectionHref('selected')}
 				aria-current={results.collection === 'selected' ? 'page' : undefined}>Selected heroes</a
+			>
+			<a
+				href={collectionHref('approved')}
+				aria-current={results.collection === 'approved' ? 'page' : undefined}>Approved roster</a
 			>
 		</nav>
 	</header>
@@ -107,7 +113,7 @@
 				name="pageSize"
 				value={results.pageSize}
 			/>{/if}
-		{#if results.columns !== 'auto'}<input
+		{#if results.columns !== HERO_DEFAULT_COLUMNS}<input
 				type="hidden"
 				name="columns"
 				value={results.columns}
@@ -121,7 +127,7 @@
 		</h2>
 		{#if results.collection === 'selected'}
 			<p class="selection-note">
-				32 visual favorites, chosen for distinctive silhouettes, color palettes, and character.
+				Visual favorites chosen for distinctive silhouettes, color palettes, and character.
 			</p>
 		{/if}
 		<div class="gallery-toolbar">

@@ -37,17 +37,16 @@ for (const width of [1400, 390]) {
 			await expect(
 				page.getByRole('heading', { name: 'The hero archive', exact: true })
 			).toBeVisible();
+			await expect(page.getByLabel('Columns')).toHaveValue('3');
+			await page.getByRole('link', { name: 'Approved roster', exact: true }).click();
 			await expect(page.locator('main article')).toHaveCount(200);
 			await expect(page.locator('.results-heading')).toContainText('200 heroes');
 			await expect(page.getByLabel('Heroes per page')).toHaveValue('200');
 			await expect(page.locator('main article img').first()).toHaveJSProperty('naturalWidth', 768);
 			await page.getByLabel('Heroes per page').selectOption('24');
 			await expect(page.locator('main article')).toHaveCount(24);
-			await page.getByLabel('Columns').selectOption('3');
-			await expect(page.locator('.portraits')).toHaveCSS(
-				'grid-template-columns',
-				/^(\S+ ){2}\S+$/u
-			);
+			await page.getByLabel('Columns').selectOption('2');
+			await expect(page.locator('.portraits')).toHaveCSS('grid-template-columns', /^\S+ \S+$/u);
 			await page.locator('main article img').evaluateAll((images) => {
 				for (const image of images) (image as HTMLImageElement).loading = 'eager';
 			});

@@ -17,10 +17,12 @@ export type HeroArchiveEntry = {
 
 export const HERO_PAGE_SIZES = [24, 48, 100, 200] as const;
 export const HERO_COLUMNS = ['auto', '1', '2', '3', '4', '5', '6'] as const;
+export const HERO_DEFAULT_COLLECTION = 'selected';
+export const HERO_DEFAULT_COLUMNS = '3';
 const selectedOrder = new Map<string, number>(SELECTED_HERO_IDS.map((id, index) => [id, index]));
 const collections = [
-	{ id: 'approved', label: 'Approved roster', count: 200 },
 	{ id: 'selected', label: 'Selected heroes', count: SELECTED_HERO_IDS.length },
+	{ id: 'approved', label: 'Approved roster', count: 200 },
 	{ id: 'all', label: 'All collections', count: 736 },
 	{ id: 'candidates', label: 'Historical candidates', count: 471 },
 	{ id: 'studies', label: 'Earlier studies and playtests', count: 62 },
@@ -30,9 +32,11 @@ const collections = [
 export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchParams) {
 	const query = (params.get('q') ?? '').trim().slice(0, 160);
 	const collection =
-		collections.find((entry) => entry.id === params.get('collection'))?.id ?? 'approved';
+		collections.find((entry) => entry.id === params.get('collection'))?.id ??
+		HERO_DEFAULT_COLLECTION;
 	const pageSize = HERO_PAGE_SIZES.find((size) => String(size) === params.get('pageSize')) ?? 200;
-	const columns = HERO_COLUMNS.find((choice) => choice === params.get('columns')) ?? 'auto';
+	const columns =
+		HERO_COLUMNS.find((choice) => choice === params.get('columns')) ?? HERO_DEFAULT_COLUMNS;
 	const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
 	const matches = index.filter(
 		(hero) =>
@@ -58,7 +62,7 @@ export function searchHeroArchive(index: HeroArchiveEntry[], params: URLSearchPa
 		if (query) params.set('q', query);
 		params.set('collection', collection);
 		if (pageSize !== 200) params.set('pageSize', String(pageSize));
-		if (columns !== 'auto') params.set('columns', columns);
+		if (columns !== HERO_DEFAULT_COLUMNS) params.set('columns', columns);
 		params.set('page', String(number));
 		return `?${params}`;
 	};

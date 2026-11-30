@@ -181,11 +181,11 @@ opens the approved original in the shared gallery viewer.
 
 ### Hero archive
 
-The archive opens on the 200 approved heroes with full-height, sharp display portraits. Roster
-and curated gallery views share a column selector and a page size selector. Selected heroes
-is a visual shortlist of the approved portraits, ordered for contrast in silhouette, palette,
-and character. The gallery viewer opens approved master portraits and falls back to the retained
-display image when needed. Earlier collections use the portrait resolution available in the archive.
+The archive opens on Selected heroes in three columns. The shortlist is drawn from the approved
+portraits and ordered for contrast in silhouette, palette, and character. The full approved roster
+and curated gallery share a column selector and a page size selector. The gallery viewer opens
+approved master portraits and falls back to the retained display image when needed. Earlier
+collections use the portrait resolution available in the archive.
 
 ### Forms and overlays
 

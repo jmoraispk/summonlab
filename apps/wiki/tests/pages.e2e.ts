@@ -132,19 +132,24 @@ test('filters the complete static hero archive through shared queries and browse
 	await expect(page.locator('.results-heading')).toContainText('Page 2 of 20');
 });
 
-test('opens the approved roster with sharp portraits and browses the curated hero gallery', async ({
+test('defaults to the revised shortlist and keeps the full approved roster available', async ({
 	page
 }) => {
 	await page.goto('/summonlab/wiki/heroes/', { waitUntil: 'networkidle' });
+	await expect(page.getByLabel('Collection', { exact: true })).toHaveValue('selected');
+	await expect(page.getByLabel('Columns')).toHaveValue('3');
+	await expect(page.locator('.portraits article')).toHaveCount(23);
+	await expect(page.locator('.portraits')).toHaveCSS('grid-template-columns', /^(\S+ ){2}\S+$/u);
+	await page.getByRole('link', { name: 'Approved roster', exact: true }).click();
 	await expect(page.getByLabel('Collection', { exact: true })).toHaveValue('approved');
 	await expect(page.getByLabel('Heroes per page')).toHaveValue('200');
 	await expect(page.locator('.portraits article')).toHaveCount(200);
 	await expect(page.locator('.portraits img').first()).toHaveJSProperty('naturalWidth', 768);
-	await page.getByLabel('Columns').selectOption('3');
+	await page.getByLabel('Columns').selectOption('4');
 	await page.getByRole('link', { name: 'Selected heroes', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Selected heroes', exact: true })).toBeVisible();
-	await expect(page.locator('.portraits article')).toHaveCount(32);
-	await expect(page.getByLabel('Columns')).toHaveValue('3');
+	await expect(page.locator('.portraits article')).toHaveCount(23);
+	await expect(page.getByLabel('Columns')).toHaveValue('4');
 	await page.route('https://assets.summonlab.ai/**', (route) => route.abort());
 	await page.route('https://media.githubusercontent.com/**', (route) => route.abort());
 	const opener = page.getByRole('button', { name: 'Enlarge Aear Soro portrait' });
