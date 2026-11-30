@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+test('links the four Archive Home cards to their databases and loads their artwork', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/summonlab/wiki/');
+	const home = page.getByRole('main');
+	await expect(home.getByRole('heading', { level: 1, name: 'Archive Home' })).toBeVisible();
+	const databases = home.getByRole('navigation', { name: 'Wiki databases' });
+	await expect(home.getByRole('link')).toHaveCount(4);
+	for (const [name, path] of [
+		['Hero Database', 'heroes'],
+		['Monster Database', 'creatures/monsters'],
+		['Equipment Database', 'mechanics/equipment'],
+		['Skills Database', 'mechanics/skills/visual-catalog']
+	]) {
+		const link = databases.getByRole('link', { name, exact: true });
+		const image = link.getByRole('img');
+		await image.scrollIntoViewIfNeeded();
+		await expect(image).toHaveJSProperty('complete', true);
+		expect(
+			await image.evaluate((element: HTMLImageElement) => element.naturalWidth)
+		).toBeGreaterThan(0);
+		await link.press('Enter');
+		await expect(page).toHaveURL(`/summonlab/wiki/${path}/`);
+		await page.goBack();
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 for (const width of [1440, 390]) {
 	test(`browses static galleries, navigation, and image arrows at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });

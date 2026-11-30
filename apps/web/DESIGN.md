@@ -141,6 +141,12 @@ skills remain visible under every label filter. Circular nodes are reserved for 
 roots. Family records remain flat ledger content; a dedicated individual-skill visualization may
 use the accepted hexagonal rarity frame without turning the family ledger into a generic card grid.
 
+### Archive Home
+
+Archive Home presents four full-card links to the hero, monster, equipment, and skill databases.
+The two-column grid stacks on narrow screens. Each cover uses artwork already published by its
+database, so it loads through the same asset paths on the game site and the static wiki.
+
 ### Skill rarity frames
 
 The canonical reusable frames are under `assets/wiki/skills/icon-production-v2/frames/`. Skill rarity uses one
