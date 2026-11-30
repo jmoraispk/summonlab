@@ -66,6 +66,30 @@ describe('equipment gallery filters', () => {
 		).toEqual(['Bronze Heavy Armor · Head']);
 	});
 
+	it('shows all 56 weapons and casting staffs on one page in rank order', () => {
+		const result = equipmentCatalogPage(
+			records,
+			{
+				view: 'weapons',
+				q: '',
+				rank: '',
+				equipmentClass: ''
+			},
+			1
+		);
+		expect(result.records).toHaveLength(56);
+		expect([...new Set(result.records.map((record) => record.rank))]).toEqual([
+			'F',
+			'E',
+			'D',
+			'C',
+			'B',
+			'A',
+			'S'
+		]);
+		expect(result.pageCount).toBe(1);
+	});
+
 	it('limits individual pages to 24 and clamps the final page without hiding complete sets', () => {
 		const filters = { view: 'items' as const, q: '', rank: '', equipmentClass: '' };
 		const first = equipmentCatalogPage(records, filters, 1);

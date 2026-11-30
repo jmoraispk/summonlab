@@ -41,14 +41,13 @@ export function equipmentCatalogPage(
 	requestedPage: number
 ): { records: readonly EquipmentWikiRecord[]; total: number; page: number; pageCount: number } {
 	const matching = filterEquipmentCatalog(records, filters);
-	const pageCount =
-		filters.view === 'sets' ? 1 : Math.max(1, Math.ceil(matching.length / EQUIPMENT_PAGE_SIZE));
+	if (filters.view !== 'items') {
+		return { records: matching, total: matching.length, page: 1, pageCount: 1 };
+	}
+	const pageCount = Math.max(1, Math.ceil(matching.length / EQUIPMENT_PAGE_SIZE));
 	const page = Math.min(pageCount, Math.max(1, Math.trunc(requestedPage) || 1));
 	return {
-		records:
-			filters.view === 'sets'
-				? matching
-				: matching.slice((page - 1) * EQUIPMENT_PAGE_SIZE, page * EQUIPMENT_PAGE_SIZE),
+		records: matching.slice((page - 1) * EQUIPMENT_PAGE_SIZE, page * EQUIPMENT_PAGE_SIZE),
 		total: matching.length,
 		page,
 		pageCount

@@ -230,10 +230,7 @@
 		</section>
 	{/each}
 	{#if result.pageCount > 1}
-		<nav
-			class="pagination"
-			aria-label={section === 'armor' ? 'Armor image pages' : 'Weapon image pages'}
-		>
+		<nav class="pagination" aria-label="Armor image pages">
 			<button type="button" disabled={result.page === 1} onclick={() => showPage(result.page - 1)}
 				>Previous page</button
 			>

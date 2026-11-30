@@ -171,9 +171,10 @@ Cards stay square-edged and flat, separated by fine rules without glass, gradien
 
 The Equipment Database opens with complete armor sets grouped by rank. Wide layouts display the
 three armor classes side by side in portrait image wells. Armor pieces, shields, weapons, and
-staffs use square wells. Armor switches between sets and individual items, while Weapons stays
-on the same page with its own filters. Section links put both galleries within reach on narrow
-screens, and the equipment rules remain an optional disclosure after the artwork.
+staffs use square wells. Armor switches between sets and paginated individual items. Weapons
+shows all matching artwork in one rank-ordered gallery with its own filters. Section links put
+both galleries within reach on narrow screens, and the equipment rules remain an optional
+disclosure after the artwork.
 
 ### Forms and overlays
 

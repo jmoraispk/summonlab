@@ -53,6 +53,9 @@ for (const width of [1440, 390]) {
 		await expect(page).toHaveURL(/#weapons$/u);
 		const weapons = page.getByRole('region', { name: 'Weapons', exact: true });
 		await expect(weapons.getByRole('heading', { level: 2, name: 'Weapons' })).toBeInViewport();
+		await expect(weapons.locator('.equipment-card')).toHaveCount(56);
+		await expect(weapons.getByRole('heading', { name: 'Rank S', exact: true })).toBeVisible();
+		await expect(weapons.getByRole('button', { name: 'Next page' })).toHaveCount(0);
 		await weapons.getByLabel('Equipment class').selectOption('greatsword');
 		await expect(weapons.getByRole('status')).toContainText('7 weapons');
 		await expect(weapons.getByRole('img').first()).toHaveJSProperty('naturalWidth', 512);
