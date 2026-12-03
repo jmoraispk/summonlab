@@ -3,6 +3,8 @@ import { TOWER_FLOOR_01_EXPLORATION } from '@summonlab/content';
 import { extractExplorationAttempt, getExplorationAttempt } from '@summonlab/database';
 import { json } from '@sveltejs/kit';
 
+import { recordFirstEmberRecovery } from '$lib/server/first-ember';
+
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ params, request }) => {
@@ -29,6 +31,13 @@ export const POST: RequestHandler = async ({ params, request }) => {
 			attemptId: body.attemptId,
 			expectedVersion: body.expectedVersion!
 		});
+		if (
+			extracted.state.floorId === TOWER_FLOOR_01_EXPLORATION.floorId &&
+			extracted.state.objectiveComplete
+		) {
+			// The extraction is already committed; a settlement hiccup must not undo the return.
+			await recordFirstEmberRecovery(config.databaseUrl, params.runId).catch(() => false);
+		}
 		return json(extracted, { headers: { 'cache-control': 'no-store' } });
 	} catch (error) {
 		return json(
