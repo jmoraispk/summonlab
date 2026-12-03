@@ -7,6 +7,12 @@
 	import { loadPlayerSettings } from '$lib/player-settings';
 	import { trackPlaytestEvent } from '$lib/playtest-analytics';
 	import { focusDialog, handleModalKeydown } from '$lib/modal-focus';
+	import {
+		announceObjectiveProgress,
+		markObjectiveProgress,
+		type ObjectiveAnnouncement,
+		type ObjectiveProgressMark
+	} from '$lib/objective-progress';
 
 	let {
 		runId,
@@ -30,6 +36,22 @@
 	const activeObjective = $derived(
 		objectives.objectives.find((objective) => objective.status === 'current') ?? null
 	);
+	let progressMark: ObjectiveProgressMark | null = null;
+	let progressAnnouncement = $state<ObjectiveAnnouncement | null>(null);
+	let announcementTimer: ReturnType<typeof setTimeout> | null = null;
+
+	$effect(() => {
+		const announcement = announceObjectiveProgress(progressMark, objectives);
+		progressMark = markObjectiveProgress(objectives);
+		if (!announcement) return;
+		progressAnnouncement = announcement;
+		if (announcementTimer) clearTimeout(announcementTimer);
+		announcementTimer = setTimeout(() => (progressAnnouncement = null), 9000);
+	});
+
+	$effect(() => () => {
+		if (announcementTimer) clearTimeout(announcementTimer);
+	});
 
 	onMount(() => {
 		loadPlayerSettings();
@@ -108,6 +130,25 @@
 		}
 	}
 </script>
+
+<div class="objective-progress" role="status" aria-live="polite">
+	{#if progressAnnouncement}
+		<div class="objective-toast" data-testid="objective-complete">
+			<span>Objective complete</span>
+			<strong>{progressAnnouncement.completedTitle}</strong>
+			{#if progressAnnouncement.nextTitle}
+				<p>Next: {progressAnnouncement.nextTitle}</p>
+			{:else}
+				<p>Every current objective is done.</p>
+			{/if}
+			<button
+				type="button"
+				aria-label="Dismiss objective update"
+				onclick={() => (progressAnnouncement = null)}>×</button
+			>
+		</div>
+	{/if}
+</div>
 
 <div
 	class="objective-chip"
@@ -219,6 +260,71 @@
 {/if}
 
 <style>
+	.objective-progress {
+		position: fixed;
+		bottom: 1.2rem;
+		left: 50%;
+		z-index: 72;
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+
+	.objective-toast {
+		position: relative;
+		width: min(24rem, calc(100vw - 2rem));
+		padding: 0.8rem 2.6rem 0.85rem 1rem;
+		border: 1px solid rgba(133, 155, 122, 0.75);
+		border-left: 3px solid #a9c59b;
+		background: rgba(10, 14, 10, 0.95);
+		box-shadow: 0 1.2rem 3.4rem rgba(0, 0, 0, 0.55);
+		color: #f4e9d5;
+		pointer-events: auto;
+		animation: objective-toast-in 0.35s ease-out;
+	}
+
+	.objective-toast span {
+		display: block;
+		color: #a9c59b;
+		font-family: ui-monospace, monospace;
+		font-size: 0.57rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.objective-toast strong {
+		display: block;
+		margin-top: 0.25rem;
+		font:
+			400 1.05rem Georgia,
+			serif;
+	}
+
+	.objective-toast p {
+		margin: 0.35rem 0 0;
+		color: rgba(244, 233, 213, 0.72);
+		font-size: 0.82rem;
+	}
+
+	.objective-toast button {
+		position: absolute;
+		top: 0.35rem;
+		right: 0.4rem;
+		width: 2rem;
+		height: 2rem;
+		border: 0;
+		background: transparent;
+		color: rgba(244, 233, 213, 0.6);
+		font-size: 1.1rem;
+		cursor: pointer;
+	}
+
+	@keyframes objective-toast-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.6rem);
+		}
+	}
+
 	.objective-chip {
 		position: fixed;
 		right: 1.2rem;
@@ -439,6 +545,10 @@
 	}
 
 	@media (max-width: 650px) {
+		.objective-progress {
+			top: 0.5rem;
+			bottom: auto;
+		}
 		.objective-chip {
 			right: 0.55rem;
 			bottom: 0.55rem;
