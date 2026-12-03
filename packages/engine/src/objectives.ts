@@ -12,6 +12,8 @@ export interface CampaignObjectiveInput {
 	readonly campaign: CampaignRun;
 	readonly snapshot: EngineSnapshot;
 	readonly firstDestinationChosen: boolean;
+	/** True once the company has started any Tower expedition in this campaign. */
+	readonly towerEntered?: boolean;
 }
 
 /** Joins hero names for player-facing evidence: "A", "A and B", "A, B, and C". */
@@ -38,6 +40,7 @@ export function projectCampaignObjectives(
 		Object.values(state.society.conversationTurns).map((turn) => turn.heroId)
 	);
 	const heardEveryHero = heroIds.every((heroId) => heardHeroIds.has(heroId));
+	const towerEntered = state.mission.attempt !== null || input.towerEntered === true;
 	const firstEmberRecovered =
 		state.settlement.firstEmber.status === 'available' ||
 		state.settlement.firstEmber.status === 'committed';
@@ -75,7 +78,7 @@ export function projectCampaignObjectives(
 			title: 'Make the starter gear',
 			detail:
 				'Use the Forge to make a spear, a bow, and a sword with shield for the first company.',
-			evidence: []
+			evidence: ['The Forge is not open in campaigns yet.']
 		},
 		{
 			objectiveId: 'recover-the-first-ember',
@@ -102,7 +105,7 @@ export function projectCampaignObjectives(
 			title: 'Begin the tower campaign',
 			detail:
 				'Prepare the company and cross a tower threshold. The hundred-floor climb starts here.',
-			evidence: state.mission.attempt ? ['The company crossed the tower threshold.'] : []
+			evidence: towerEntered ? ['The company crossed the tower threshold.'] : []
 		}
 	];
 	const completion = [
@@ -112,16 +115,21 @@ export function projectCampaignObjectives(
 		false,
 		firstEmberRecovered,
 		state.settlement.firstEmber.status === 'committed',
-		state.mission.attempt !== null
+		towerEntered
 	];
-	const activeIndex = completion.findIndex((complete) => !complete);
+	// Campaign runs have no Forge workflow yet, so the starter gear step cannot be completed.
+	// It stays visible as a designed step but never becomes the player's current objective.
+	const open = definitions.map((objective) => objective.objectiveId !== 'forge-the-starter-arms');
+	const activeIndex = completion.findIndex((complete, index) => !complete && open[index]);
 	const objectives = definitions.map((objective, index) => ({
 		...objective,
 		status: completion[index]
 			? ('complete' as const)
-			: index === activeIndex
-				? ('current' as const)
-				: ('locked' as const)
+			: !open[index]
+				? ('unavailable' as const)
+				: index === activeIndex
+					? ('current' as const)
+					: ('locked' as const)
 	}));
 	const projectionBase = {
 		projectionVersion: 'campaign-objectives-v1' as const,

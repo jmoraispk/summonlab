@@ -10,6 +10,7 @@ import type {
 import {
 	getCampaignRun,
 	getEngineSnapshot,
+	getLatestExplorationAttemptForRun,
 	getProofRun,
 	registerCampaignRun,
 	createProofRun
@@ -68,10 +69,11 @@ export async function createPlayerCampaign(input: {
 }
 
 export async function campaignExperienceView(databaseUrl: string, runId: string) {
-	const [campaign, proof, snapshot] = await Promise.all([
+	const [campaign, proof, snapshot, towerAttempt] = await Promise.all([
 		getCampaignRun(databaseUrl, runId),
 		getProofRun(databaseUrl, runId),
-		getEngineSnapshot(databaseUrl, runId)
+		getEngineSnapshot(databaseUrl, runId),
+		getLatestExplorationAttemptForRun(databaseUrl, runId).catch(() => null)
 	]);
 	if (!campaign || !proof || !snapshot) return null;
 	if (snapshot.state.schemaVersion !== 13) {
@@ -80,7 +82,8 @@ export async function campaignExperienceView(databaseUrl: string, runId: string)
 	const objectives = projectCampaignObjectives({
 		campaign,
 		snapshot,
-		firstDestinationChosen: proof.destination !== null
+		firstDestinationChosen: proof.destination !== null,
+		towerEntered: towerAttempt !== null
 	});
 	const turns = Object.values(snapshot.state.society.conversationTurns);
 	const turnsByHero = turns.reduce((map, turn) => {
