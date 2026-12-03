@@ -103,6 +103,11 @@ test('enters the canonical Village and summons the first company in place', asyn
 		await expect(page.getByTestId('summon-reveal')).toHaveAttribute('data-phase', 'complete', {
 			timeout: 15_000
 		});
+		await expect(
+			house.getByRole('button', {
+				name: ordinal < 3 ? /^Summon next hero/u : 'Ask your first questions'
+			})
+		).toBeVisible();
 		await house.getByRole('button', { name: 'Return to Village' }).click();
 		await expect(page.getByTestId('city-scene-resident')).toHaveCount(ordinal);
 		await page.reload();

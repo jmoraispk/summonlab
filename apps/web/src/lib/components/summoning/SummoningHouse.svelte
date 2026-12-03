@@ -56,11 +56,20 @@
 			revealHero = hero;
 			revealComplete = false;
 			runToken += 1;
+			// The footer button that started this summon unmounts; keep Escape and Tab inside the house.
+			await tick();
+			focusDialog(dialog);
 		} catch (error) {
 			errorMessage = error instanceof Error ? error.message : 'The summoning failed.';
 		} finally {
 			pending = false;
 		}
+	}
+
+	function meetCompany() {
+		revealHero = null;
+		revealComplete = false;
+		void tick().then(() => focusDialog(dialog));
 	}
 
 	async function ask(hero: CitySummonHero) {
@@ -126,7 +135,23 @@
 					<button type="button" class="secondary" onclick={() => (detailsHero = revealHero)}
 						>View details</button
 					>
-					<button type="button" onclick={close}>Return to Village</button>
+					{#if introduction.nextHero}
+						<button type="button" class="secondary" onclick={close} disabled={pending}
+							>Return to Village</button
+						>
+						<button type="button" onclick={summonNext} disabled={pending}>
+							{#if pending}
+								Opening the threshold…
+							{:else}
+								Summon next hero <small>{3 - introduction.summonedHeroCount} left</small>
+							{/if}
+						</button>
+					{:else if introduction.stage === 'first-voices'}
+						<button type="button" class="secondary" onclick={close}>Return to Village</button>
+						<button type="button" onclick={meetCompany}>Ask your first questions</button>
+					{:else}
+						<button type="button" onclick={close}>Return to Village</button>
+					{/if}
 				</footer>
 			{/if}
 		{:else if introduction.stage === 'village-entry' || introduction.stage === 'summoning'}
@@ -312,6 +337,12 @@
 		background: transparent;
 	}
 
+	.reveal-actions small {
+		margin-left: 0.35rem;
+		color: #c9f4ef;
+		font-weight: 600;
+	}
+
 	.voices {
 		padding: clamp(1.25rem, 4vw, 3rem);
 	}
@@ -427,6 +458,14 @@
 
 		.roster {
 			grid-template-columns: 1fr;
+		}
+
+		.reveal-actions {
+			flex-wrap: wrap;
+		}
+
+		.reveal-actions button {
+			flex: 1 1 auto;
 		}
 	}
 </style>
