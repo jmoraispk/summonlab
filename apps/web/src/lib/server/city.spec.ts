@@ -233,6 +233,52 @@ describe('City projection', () => {
 		]);
 	});
 
+	it('names the residents who reacted to the First Ember and skips anyone not yet visible', () => {
+		const city = projectCityView({
+			mode: 'village',
+			scene,
+			presentation,
+			residents,
+			campaign: campaign(3, 3),
+			summonHeroes,
+			visibleHeroIds: heroIds.slice(0, 2),
+			objectives,
+			inventory: null,
+			firstEmber: {
+				status: 'committed',
+				buildingId: 'kitchen',
+				reactions: heroIds.map((heroId, index) => ({
+					heroId,
+					stance: index === 0 ? 'support' : 'question'
+				}))
+			},
+			eventCue: null
+		});
+
+		expect(city.firstEmber).toEqual({
+			status: 'committed',
+			buildingId: 'kitchen',
+			reactions: [
+				{ heroId: heroIds[0], name: 'First', stance: 'support' },
+				{ heroId: heroIds[1], name: 'Second', stance: 'question' }
+			]
+		});
+		expect(
+			projectCityView({
+				mode: 'village',
+				scene,
+				presentation,
+				residents,
+				campaign: campaign(3, 3),
+				summonHeroes,
+				visibleHeroIds: heroIds,
+				objectives,
+				inventory: null,
+				eventCue: null
+			}).firstEmber
+		).toBeNull();
+	});
+
 	it('offers world-changing actions only to an idle resident', () => {
 		const city = projectCityView({
 			mode: 'village',
