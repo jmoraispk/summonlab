@@ -8,6 +8,7 @@
 	} from '@summonlab/contracts';
 	import { onMount } from 'svelte';
 	import { trackPlaytestEvent } from '$lib/playtest-analytics';
+	import { shouldPresentReturnRecap } from '$lib/return-recap';
 
 	let {
 		runId,
@@ -75,9 +76,11 @@
 		}
 		if (!response.ok) return;
 		const result = (await response.json()) as ReturnRecap;
-		if (result.eventCount > 0 && result.toCursor > afterCursor) {
+		if (shouldPresentReturnRecap(result, afterCursor)) {
 			recap = result;
 			recapOpen = true;
+		} else if (result.toCursor > afterCursor) {
+			remember(result.toCursor);
 		}
 	}
 

@@ -119,6 +119,29 @@ describe('return recap projection', () => {
 		expect(recap.highlights).toEqual([]);
 	});
 
+	it('counts a single change in the singular', () => {
+		const recap = projectReturnRecap({
+			runId: '00000000-0000-4000-8000-000000000099',
+			fromCursor: 4,
+			toCursor: 5,
+			fromGameTime: '2000-01-01T06:00:00.000Z',
+			toGameTime: '2000-01-01T06:07:00.000Z',
+			candidateEvents: [event(5, 'simulation.clock.synced', { summary: 'Clock synced.' })],
+			aggregate: {
+				eventCount: 1,
+				counts: {
+					...counts,
+					plansCreated: 0,
+					routinesCompleted: 0,
+					activitiesCompleted: 0,
+					clockSyncs: 1
+				},
+				deltas: []
+			}
+		});
+		expect(recap.summary).toBe('1 authoritative change across 7 game minutes.');
+	});
+
 	it('keeps repeated clock resolutions from crowding out distinct changes', () => {
 		const candidates = [2, 3, 4, 5, 6, 7].map((sequence) =>
 			event(sequence, 'simulation.advanced', { summary: 'One daily routine resolved.' })
