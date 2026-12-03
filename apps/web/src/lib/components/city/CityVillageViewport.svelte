@@ -548,11 +548,12 @@
 
 	.floating-camera {
 		position: absolute;
-		top: 0.75rem;
-		right: 0.75rem;
+		top: 5.05rem;
+		left: 0.75rem;
 		z-index: 46;
 		display: flex;
-		align-items: center;
+		flex-direction: column;
+		align-items: stretch;
 		gap: 0.3rem;
 		padding: 0.3rem;
 		border: 1px solid rgba(224, 197, 153, 0.3);
@@ -828,17 +829,6 @@
 			left: 0.45rem;
 		}
 
-		.floating-camera {
-			top: 0.45rem;
-			right: 0.45rem;
-			display: grid;
-			grid-template-columns: repeat(2, 3.2rem);
-		}
-
-		.floating-camera > strong {
-			display: none;
-		}
-
 		.city-viewport {
 			height: clamp(20rem, 88vw, 23rem);
 		}
@@ -856,6 +846,20 @@
 			bottom: calc(5.25rem + env(safe-area-inset-bottom));
 			box-sizing: border-box;
 			width: auto;
+		}
+	}
+
+	@media (max-width: 650px) {
+		.floating-camera {
+			top: 0.45rem;
+			right: 0.45rem;
+			left: auto;
+			display: grid;
+			grid-template-columns: repeat(2, 3.2rem);
+		}
+
+		.floating-camera > strong {
+			display: none;
 		}
 	}
 
