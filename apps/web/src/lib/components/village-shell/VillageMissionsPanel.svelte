@@ -1,14 +1,30 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { CampaignObjectiveProjection } from '@summonlab/contracts';
 
 	let { objectives }: { objectives: CampaignObjectiveProjection } = $props();
+
+	// Where each objective is worked on. Missions opens after the prologue, so only campaign steps
+	// that happen in another City screen need a way there.
+	const OBJECTIVE_ACTIONS: Readonly<
+		Record<string, { label: string; path: '/tower' | '/village' }>
+	> = {
+		'forge-the-starter-arms': { label: 'Go to the Tower', path: '/tower' },
+		'recover-the-first-ember': { label: 'Go to the Tower', path: '/tower' },
+		'bind-the-first-promise': { label: 'Choose in the Village', path: '/village' },
+		'cross-the-tower-threshold': { label: 'Go to the Tower', path: '/tower' }
+	};
 </script>
 
 <section class="mission-ledger" data-testid="village-missions" aria-labelledby="missions-title">
 	<header>
-		<p>Campaign record · {objectives.completedCount} of {objectives.objectives.length} complete</p>
+		<p>
+			Campaign objectives · {objectives.completedCount} of {objectives.objectives.length} complete
+		</p>
 		<h1 id="missions-title">What the company is trying to do</h1>
-		<span>These entries follow the authoritative campaign record—not the Tower lab prototype.</span>
+		<span
+			>Work through these in order. Each one opens the next; the current one is highlighted.</span
+		>
 	</header>
 
 	<div class="objectives">
@@ -25,6 +41,17 @@
 					<h2>{objective.title}</h2>
 					<span>{objective.detail}</span>
 					{#if objective.evidence[0]}<small>{objective.evidence[0]}</small>{/if}
+					{#if objective.status === 'current' && OBJECTIVE_ACTIONS[objective.objectiveId]}
+						<a
+							class="objective-action"
+							data-testid="mission-action"
+							href={resolve(OBJECTIVE_ACTIONS[objective.objectiveId]!.path)}
+							>{OBJECTIVE_ACTIONS[objective.objectiveId]!.label}
+							<span aria-hidden="true">→</span></a
+						>
+					{:else if objective.status === 'locked' && index > 0}
+						<em class="unlock-hint">Opens after “{objectives.objectives[index - 1]!.title}”.</em>
+					{/if}
 				</div>
 				<strong
 					>{objective.status === 'complete'
@@ -139,6 +166,33 @@
 	.copy small {
 		margin-top: 0.5rem;
 		color: rgba(211, 159, 80, 0.6);
+	}
+
+	.objective-action {
+		display: inline-flex;
+		gap: 0.45rem;
+		align-items: center;
+		min-height: 2.4rem;
+		margin-top: 0.8rem;
+		padding: 0.45rem 0.95rem;
+		border: 1px solid #6ed6de;
+		background: #1d6d74;
+		color: #f4fbfb;
+		font-size: 0.84rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.objective-action:hover,
+	.objective-action:focus-visible {
+		background: #258690;
+	}
+
+	.unlock-hint {
+		display: block;
+		margin-top: 0.45rem;
+		color: rgba(239, 233, 221, 0.62);
+		font-size: 0.74rem;
 	}
 
 	article > strong {
