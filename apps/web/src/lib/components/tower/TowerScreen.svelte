@@ -117,9 +117,14 @@
 	{:else if view.tower.state === 'encounter'}
 		<p class="error" role="alert">The active encounter request could not be loaded.</p>
 	{:else if view.tower.state === 'report'}
+		{@const reportFloorId = view.tower.floorId}
 		<TowerReport
 			outcome={view.tower.outcome}
 			loot={view.tower.loot}
+			floorObjective={view.tower.floors.find((floor) => floor.floorId === reportFloorId)
+				?.objective ?? null}
+			nextObjective={view.objectives?.objectives.find((objective) => objective.status === 'current')
+				?.title ?? null}
 			onExploreAgain={async () => {
 				notice = null;
 				await command('start', { floorId: 'tower-floor-01' });
