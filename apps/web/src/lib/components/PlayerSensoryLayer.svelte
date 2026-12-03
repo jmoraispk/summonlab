@@ -79,9 +79,10 @@
 	}
 
 	function presentCue(cue: PlayerSoundCue) {
-		playerAudio.playCue(cue);
+		const audible = playerAudio.playCue(cue);
 		visualCue = cue;
-		if (settings.soundCaptions) {
+		// Captions describe sounds the player actually hears; a muted cue has nothing to caption.
+		if (settings.soundCaptions && audible) {
 			caption = captionForSoundCue(cue);
 			captionCue = cue;
 		}

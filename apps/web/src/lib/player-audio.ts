@@ -75,9 +75,10 @@ class ProceduralPlayerAudio {
 		if (this.context) this.applyProfile(profile);
 	}
 
-	playCue(cue: PlayerSoundCue) {
+	/** Plays a decorative cue and reports whether it was audible. */
+	playCue(cue: PlayerSoundCue): boolean {
 		if (this.mode !== 'full' || !this.context || this.context.state !== 'running' || !this.master)
-			return;
+			return false;
 		const now = this.context.currentTime;
 		const oscillator = this.context.createOscillator();
 		const gain = this.context.createGain();
@@ -99,6 +100,7 @@ class ProceduralPlayerAudio {
 		oscillator.connect(gain).connect(this.master);
 		oscillator.start(now);
 		oscillator.stop(now + duration + 0.02);
+		return true;
 	}
 
 	stop() {
