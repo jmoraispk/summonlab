@@ -42,6 +42,7 @@
 	let selectedFacilityId = $state<CityFacility['facilityId']>('summoning-circle');
 	let selectedHeroId = $state<string | null>(null);
 	let detailHeroId = $state<string | null>(null);
+	let facilityCardId = $state<CityFacility['facilityId'] | null>(null);
 	let announcement = $state('Summoning Circle selected.');
 	let dragging = $state(false);
 	let pointerId: number | null = null;
@@ -64,6 +65,56 @@
 			? (view.residents.find((resident) => resident.heroId === detailHeroId) ?? null)
 			: null
 	);
+	// Plain guidance for the buildings that hold residents. The Summoning Circle opens its house
+	// and the Portal opens the Tower, so neither needs a card.
+	const FACILITY_GUIDE: Partial<
+		Record<CityFacility['facilityId'], { readonly purpose: string; readonly how: string }>
+	> = {
+		residence: {
+			purpose:
+				'The Dormitory and Kitchen. Residents sleep and eat here to recover from fatigue and hunger.',
+			how: 'Select a resident on the map and press Rest to send them here.'
+		},
+		'training-grounds': {
+			purpose: 'The practice ring. Residents who train here gain experience and sword skill.',
+			how: 'Select a resident on the map and press Court training.'
+		},
+		forge: {
+			purpose: 'The workshop where the company’s gear is made.',
+			how: 'Forging is not open in campaigns yet.'
+		}
+	};
+	const POWER_LABEL: Record<CityFacility['powerState'], string> = {
+		powered: 'Powered',
+		reserve: 'On reserve power',
+		unpowered: 'No power',
+		unknown: 'Power unknown',
+		destination: ''
+	};
+	const facilityCard = $derived(
+		facilityCardId && FACILITY_GUIDE[facilityCardId]
+			? (view.facilities.find((facility) => facility.facilityId === facilityCardId) ?? null)
+			: null
+	);
+	const facilityOccupants = $derived(
+		facilityCard
+			? facilityCard.occupantHeroIds.map(
+					(heroId) =>
+						view.residents.find((resident) => resident.heroId === heroId)?.name ?? 'A resident'
+				)
+			: []
+	);
+	const facilityCardPosition = $derived.by(() => {
+		if (!facilityCard) return { left: 12, top: 12 };
+		const anchor = facilityCard.hotspot.labelAnchor;
+		const anchorX = baseX + offsetX + anchor.x * WORLD_WIDTH * sceneScale;
+		const anchorY = baseY + offsetY + anchor.y * WORLD_HEIGHT * sceneScale;
+		const width = Math.min(300, viewportWidth - 24);
+		return {
+			left: Math.max(12, Math.min(anchorX - width / 2, viewportWidth - width - 12)),
+			top: Math.max(12, Math.min(anchorY + 26, viewportHeight - 250))
+		};
+	});
 	const popoverPosition = $derived.by(() => {
 		if (!selectedHero) return { left: 12, top: 12 };
 		const point = pointFor(selectedHero.heroId);
@@ -131,12 +182,18 @@
 		selectedFacilityId = 'summoning-circle';
 		selectedHeroId = null;
 		detailHeroId = null;
+		facilityCardId = null;
 		announcement = 'View reset. Summoning Circle selected.';
 	}
 
 	function selectFacility(facility: CityFacility): void {
 		selectedFacilityId = facility.facilityId;
-		announcement = `${facility.label} selected.`;
+		const guide = FACILITY_GUIDE[facility.facilityId];
+		facilityCardId = guide ? facility.facilityId : null;
+		if (guide) selectedHeroId = null;
+		announcement = guide
+			? `${facility.label}. ${guide.purpose} ${guide.how}`
+			: `${facility.label} selected.`;
 		if (facility.facilityId === 'summoning-circle') onOpenSummoningHouse?.();
 	}
 
@@ -155,6 +212,7 @@
 
 	function selectHero(hero: CityResident): void {
 		selectedHeroId = hero.heroId;
+		facilityCardId = null;
 		detailHeroId = null;
 		announcement = `${hero.name} selected. ${hero.activity}.`;
 	}
@@ -392,6 +450,44 @@
 					style={labelStyle(facility)}><i></i><strong>{facility.label}</strong></span
 				>
 			{/each}
+
+			{#if facilityCard && FACILITY_GUIDE[facilityCard.facilityId]}
+				<div
+					class="facility-card"
+					style={`left:${facilityCardPosition.left}px;top:${facilityCardPosition.top}px`}
+					data-no-pan
+					data-testid="facility-card"
+					data-facility={facilityCard.facilityId}
+					role="dialog"
+					tabindex="0"
+					aria-label={`${facilityCard.label} details`}
+				>
+					<header>
+						<div>
+							<span
+								>{facilityCard.assignmentCapacity > 0
+									? `${facilityCard.assignmentCount}/${facilityCard.assignmentCapacity} assigned`
+									: 'Building'}{POWER_LABEL[facilityCard.powerState]
+									? ` · ${POWER_LABEL[facilityCard.powerState]}`
+									: ''}</span
+							>
+							<strong>{facilityCard.label}</strong>
+						</div>
+						<button
+							type="button"
+							aria-label={`Close ${facilityCard.label} details`}
+							onclick={() => (facilityCardId = null)}>×</button
+						>
+					</header>
+					<p>{FACILITY_GUIDE[facilityCard.facilityId]!.purpose}</p>
+					<p class="facility-occupants">
+						{facilityOccupants.length
+							? `Here now: ${facilityOccupants.join(', ')}.`
+							: 'Nobody is here right now.'}
+					</p>
+					<p class="facility-how">{FACILITY_GUIDE[facilityCard.facilityId]!.how}</p>
+				</div>
+			{/if}
 
 			{#if selectedHero}
 				<div
@@ -726,6 +822,83 @@
 		color: #d9b982;
 		font-size: 0.6rem;
 		transform: translate(-50%, -100%);
+	}
+
+	.facility-card {
+		position: absolute;
+		z-index: 40;
+		width: min(18.75rem, calc(100% - 1.5rem));
+		padding: 0.75rem 0.8rem 0.85rem;
+		border: 1px solid rgba(222, 188, 128, 0.38);
+		background: rgba(13, 16, 21, 0.97);
+		box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+		color: #f6eddf;
+		cursor: default;
+		user-select: text;
+	}
+
+	.facility-card header {
+		display: grid;
+		grid-template-columns: 1fr 2.4rem;
+		align-items: start;
+		gap: 0.5rem;
+	}
+
+	.facility-card header span {
+		display: block;
+		color: #cf9f61;
+		font-size: 0.58rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.facility-card header strong {
+		display: block;
+		margin-top: 0.2rem;
+		font:
+			400 1.2rem Georgia,
+			serif;
+	}
+
+	.facility-card header button {
+		width: 2.4rem;
+		height: 2.4rem;
+		border: 1px solid rgba(225, 206, 173, 0.2);
+		background: rgba(255, 255, 255, 0.05);
+		color: #f6eddf;
+		cursor: pointer;
+	}
+
+	.facility-card p {
+		margin: 0.5rem 0 0;
+		color: rgba(246, 237, 223, 0.8);
+		font-size: 0.8rem;
+		line-height: 1.45;
+	}
+
+	.facility-card .facility-occupants {
+		color: #7cdae0;
+	}
+
+	.facility-card .facility-how {
+		padding-top: 0.5rem;
+		border-top: 1px solid rgba(225, 206, 173, 0.14);
+		color: #f6eddf;
+		font-weight: 600;
+	}
+
+	@media (max-width: 650px) {
+		/* The phone map is short and crowded; use the empty space between the map and the dock. */
+		.facility-card {
+			position: fixed;
+			top: auto !important;
+			right: 0.5rem;
+			bottom: calc(9.6rem + env(safe-area-inset-bottom));
+			left: 0.5rem !important;
+			z-index: 74;
+			width: auto;
+		}
 	}
 
 	.resident-popover {
