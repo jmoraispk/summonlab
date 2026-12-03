@@ -69,6 +69,10 @@ test('enters the canonical Village and summons the first company in place', asyn
 		.getByRole('navigation', { name: 'City destinations' })
 		.getByRole('link');
 	await expect(destinations).toHaveCount(5);
+	await expect(destinations.filter({ hasText: 'Residents' })).toHaveAttribute(
+		'aria-disabled',
+		'true'
+	);
 	if (captureDirectory) {
 		await page.screenshot({ path: `${captureDirectory}/village-desktop.png`, fullPage: true });
 		await page.getByRole('button', { name: 'Enter Summoning House' }).click();
@@ -125,6 +129,7 @@ test('enters the canonical Village and summons the first company in place', asyn
 	}
 	await house.getByRole('button', { name: 'Finish introductions' }).click();
 	await expect(house).toHaveCount(0);
+	await expect(destinations.and(page.locator('[aria-disabled="true"]'))).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
 
 	await page
