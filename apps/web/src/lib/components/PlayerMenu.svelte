@@ -168,6 +168,7 @@
 						<article
 							class:current={objective.status === 'current'}
 							class:complete={objective.status === 'complete'}
+							data-objective-status={objective.status}
 						>
 							<div class="ordinal">{String(index + 1).padStart(2, '0')}</div>
 							<div>
@@ -181,7 +182,9 @@
 									? '✓'
 									: objective.status === 'current'
 										? 'NOW'
-										: '—'}</b
+										: objective.status === 'unavailable'
+											? 'SOON'
+											: '—'}</b
 							>
 						</article>
 					{/each}

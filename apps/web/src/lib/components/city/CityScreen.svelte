@@ -6,8 +6,14 @@
 	import VillageMissionsPanel from '$lib/components/village-shell/VillageMissionsPanel.svelte';
 	import VillageResidentsPanel from '$lib/components/village-shell/VillageResidentsPanel.svelte';
 	import TowerScreen from '$lib/components/tower/TowerScreen.svelte';
-	import type { CityIntent, CitySummonIntent, CityViewModel } from '$lib/city';
+	import type {
+		CityFirstEmberFacility,
+		CityIntent,
+		CitySummonIntent,
+		CityViewModel
+	} from '$lib/city';
 
+	import CityFirstEmberChoice from './CityFirstEmberChoice.svelte';
 	import CityModeDock from './CityModeDock.svelte';
 	import CityOccupancyLedger from './CityOccupancyLedger.svelte';
 	import CityVillageViewport from './CityVillageViewport.svelte';
@@ -20,6 +26,7 @@
 		onSummon = async () => undefined,
 		onAskFirstQuestion = async () => undefined,
 		onCompleteIntroduction = async () => undefined,
+		onBindFirstEmber,
 		pendingIntent = null,
 		intentError = null,
 		onEquipmentChanged,
@@ -30,6 +37,7 @@
 		onSummon?: (intent: CitySummonIntent) => Promise<void>;
 		onAskFirstQuestion?: (heroId: string, exactText: string) => Promise<void>;
 		onCompleteIntroduction?: () => Promise<void>;
+		onBindFirstEmber?: (buildingId: CityFirstEmberFacility) => Promise<void>;
 		pendingIntent?: CityIntent | null;
 		intentError?: string | null;
 		onEquipmentChanged?: () => void | Promise<void>;
@@ -79,6 +87,9 @@
 				/>
 			{/if}
 		</div>
+		{#if view.firstEmber && onBindFirstEmber}
+			<CityFirstEmberChoice firstEmber={view.firstEmber} onBind={onBindFirstEmber} />
+		{/if}
 		{#if nextStep && !summoningHouseOpen}
 			<CityNextStep step={nextStep} onOpenSummoningHouse={openSummoningHouse} />
 		{/if}
