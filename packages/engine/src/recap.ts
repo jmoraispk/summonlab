@@ -65,7 +65,8 @@ function summaryFor(input: ReturnRecapInput, spanGameMinutes: number): string {
 	if (input.aggregate.eventCount === 0) {
 		return 'No authoritative events were committed after your last observed cursor.';
 	}
-	const parts = [`${input.aggregate.eventCount} authoritative changes`];
+	const eventCount = input.aggregate.eventCount;
+	const parts = [`${eventCount} authoritative ${eventCount === 1 ? 'change' : 'changes'}`];
 	if (spanGameMinutes >= 60)
 		parts.push(`across ${Math.round((spanGameMinutes / 60) * 10) / 10} game hours`);
 	else if (spanGameMinutes > 0) parts.push(`across ${spanGameMinutes} game minutes`);
