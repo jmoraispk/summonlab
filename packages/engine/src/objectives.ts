@@ -14,6 +14,12 @@ export interface CampaignObjectiveInput {
 	readonly firstDestinationChosen: boolean;
 }
 
+/** Joins hero names for player-facing evidence: "A", "A and B", "A, B, and C". */
+function listNames(names: readonly string[]): string {
+	if (names.length <= 2) return names.join(' and ');
+	return `${names.slice(0, -1).join(', ')}, and ${names.at(-1)}`;
+}
+
 export function projectCampaignObjectives(
 	input: CampaignObjectiveInput
 ): CampaignObjectiveProjection {
@@ -25,6 +31,9 @@ export function projectCampaignObjectives(
 		);
 	}
 	const heroIds = campaign.heroes.map((hero) => hero.draft.manifest.characterId);
+	const heroNames = [...campaign.heroes]
+		.sort((left, right) => left.ordinal - right.ordinal)
+		.map((hero) => hero.draft.manifest.displayName);
 	const heardHeroIds = new Set(
 		Object.values(state.society.conversationTurns).map((turn) => turn.heroId)
 	);
@@ -48,7 +57,7 @@ export function projectCampaignObjectives(
 				'Call three adult heroes into Hearth 01. They arrive without shared memories or allegiance.',
 			evidence:
 				campaign.summonedHeroCount === 3
-					? [`Three stable identities are bound to ${campaign.campaignSeed}.`]
+					? [`${listNames(heroNames)} arrived in Hearth 01.`]
 					: [`${campaign.summonedHeroCount} of 3 heroes have arrived.`]
 		},
 		{
@@ -57,7 +66,7 @@ export function projectCampaignObjectives(
 			title: 'Hear each hero answer',
 			detail: 'Ask each stranger one real question. Their first answer becomes witnessed history.',
 			evidence: heardEveryHero
-				? heroIds.map((heroId) => `Hero ${heroId.slice(0, 8)} answered the Master.`)
+				? [`${listNames(heroNames)} answered the Master.`]
 				: [`${heardHeroIds.size} of ${heroIds.length} heroes have answered.`]
 		},
 		{
@@ -82,7 +91,9 @@ export function projectCampaignObjectives(
 			detail: 'Power the kitchen, dormitory, or training ground and accept the social consequence.',
 			evidence:
 				state.settlement.firstEmber.status === 'committed'
-					? [`The Ember is committed to ${state.settlement.firstEmber.buildingId}.`]
+					? [
+							`The Ember now powers the ${(state.settlement.firstEmber.buildingId ?? 'hearth').replaceAll('-', ' ')}.`
+						]
 					: []
 		},
 		{
@@ -91,9 +102,7 @@ export function projectCampaignObjectives(
 			title: 'Begin the tower campaign',
 			detail:
 				'Prepare the company and cross a tower threshold. The hundred-floor climb starts here.',
-			evidence: state.mission.attempt
-				? [`Attempt ${state.mission.attempt.attemptId.slice(0, 8)} entered canonical history.`]
-				: []
+			evidence: state.mission.attempt ? ['The company crossed the tower threshold.'] : []
 		}
 	];
 	const completion = [
