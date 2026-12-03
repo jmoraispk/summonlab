@@ -105,7 +105,19 @@ describe('campaign objectives', () => {
 		});
 		expect(heard.completedCount).toBe(3);
 		expect(heard.activeObjectiveId).toBe('forge-the-starter-arms');
-		expect(heard.objectives[2]?.evidence).toHaveLength(3);
+		const [firstName, secondName, thirdName] = drafts.map((draft) => draft.manifest.displayName);
+		expect(heard.objectives[1]?.evidence).toEqual([
+			`${firstName}, ${secondName}, and ${thirdName} arrived in Hearth 01.`
+		]);
+		expect(heard.objectives[2]?.evidence).toEqual([
+			`${firstName}, ${secondName}, and ${thirdName} answered the Master.`
+		]);
+		for (const objective of heard.objectives) {
+			for (const line of objective.evidence) {
+				expect(line).not.toContain(seed);
+				expect(line).not.toMatch(/[0-9a-f]{8}/u);
+			}
+		}
 		expect(Object.keys(snapshot.state.heroes)).toHaveLength(3);
 	});
 });
