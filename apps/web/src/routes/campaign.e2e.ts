@@ -197,6 +197,11 @@ test('enters the canonical Village and summons the first company in place', asyn
 	}
 	await page.getByRole('button', { name: 'Extract to Village' }).click();
 	await expect(page.getByRole('heading', { name: /returned to Hearth 01/u })).toBeVisible();
+	await expect(page.getByTestId('tower-report-summary')).toHaveText(
+		'Floor objective complete: Recover the First Ember.'
+	);
+	await expect(page.getByRole('list', { name: 'Brought back' })).not.toContainText('-');
+	await expect(page.getByTestId('tower-report-next')).toContainText('Next objective:');
 	await page.getByRole('link', { name: 'Return to Village' }).click();
 	await expect(page).toHaveURL('/village');
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
