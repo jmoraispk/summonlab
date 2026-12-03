@@ -215,6 +215,7 @@
 	}
 
 	.house {
+		position: relative;
 		width: min(68rem, 96vw);
 		max-height: 92vh;
 		margin: 0;
