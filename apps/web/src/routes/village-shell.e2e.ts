@@ -180,10 +180,12 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 		.locator('[data-testid="city-scene-resident"][data-availability="available"]')
 		.first();
 	await availableResident.click();
+	// A stale run version is refreshed and retried once by the client, so wait for the order that lands.
 	const actionResponse = page.waitForResponse(
 		(response) =>
 			response.url().includes(`/api/runs/${runId}/city-actions`) &&
-			response.request().method() === 'POST'
+			response.request().method() === 'POST' &&
+			response.status() !== 409
 	);
 	await page
 		.getByTestId('resident-quick-view')
@@ -204,7 +206,8 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	const restResponse = page.waitForResponse(
 		(response) =>
 			response.url().includes(`/api/runs/${runId}/city-actions`) &&
-			response.request().method() === 'POST'
+			response.request().method() === 'POST' &&
+			response.status() !== 409
 	);
 	await page.getByTestId('resident-quick-view').getByRole('button', { name: 'Rest' }).click();
 	const committedRest = await restResponse;
