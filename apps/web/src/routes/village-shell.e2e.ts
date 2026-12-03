@@ -234,8 +234,11 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	await page.getByRole('link', { name: 'Inventory', exact: true }).click();
 	await expect(page).toHaveURL('/inventory');
 	await expect(page.getByTestId('village-inventory')).toContainText(
-		'Shared Village Inventory is not established for this campaign yet.'
+		'Shared storage is not part of campaigns yet.'
 	);
+	await expect(
+		page.getByTestId('village-inventory').getByRole('link', { name: 'Go to the Tower' })
+	).toHaveAttribute('href', '/tower');
 
 	await page.getByRole('link', { name: 'Tower', exact: true }).click();
 	await expect(page).toHaveURL('/tower');
