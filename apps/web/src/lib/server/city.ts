@@ -7,6 +7,7 @@ import type {
 } from '@summonlab/contracts';
 
 import type {
+	CityFirstEmber,
 	CityMode,
 	CityOccupancyRow,
 	CityResident,
@@ -38,6 +39,14 @@ export interface ProjectCityViewInput {
 	readonly objectives: CampaignObjectiveProjection | null;
 	readonly inventory: EquipmentWorkshopProjection | null;
 	readonly tower?: TowerView;
+	readonly firstEmber?: {
+		readonly status: CityFirstEmber['status'];
+		readonly buildingId: CityFirstEmber['buildingId'];
+		readonly reactions: readonly {
+			readonly heroId: string;
+			readonly stance: CityFirstEmber['reactions'][number]['stance'];
+		}[];
+	} | null;
 	readonly eventCue: AuthoritativeEvent | null;
 }
 
@@ -72,6 +81,18 @@ export function projectCityView(input: ProjectCityViewInput): CityViewModel {
 		objectives: input.objectives,
 		inventory: input.inventory,
 		tower: input.tower ?? { state: 'floor-list', floors: [] },
+		firstEmber: input.firstEmber
+			? {
+					status: input.firstEmber.status,
+					buildingId: input.firstEmber.buildingId,
+					reactions: input.firstEmber.reactions.flatMap((reaction) => {
+						const resident = residents.find((entry) => entry.heroId === reaction.heroId);
+						return resident
+							? [{ heroId: reaction.heroId, name: resident.name, stance: reaction.stance }]
+							: [];
+					})
+				}
+			: null,
 		eventCue: input.eventCue
 	};
 }
