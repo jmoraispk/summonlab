@@ -1,3 +1,7 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+</script>
+
 <section
 	class="inventory-boundary"
 	data-testid="village-inventory"
@@ -5,13 +9,17 @@
 >
 	<div class="chest" aria-hidden="true"><i></i><span></span></div>
 	<div>
-		<p>Custody ledger · No authoritative projection</p>
-		<h1 id="inventory-title">The storeroom has no keeper yet.</h1>
-		<strong>Shared Village Inventory is not established for this campaign yet.</strong>
+		<p>Inventory · Not open yet</p>
+		<h1 id="inventory-title">Nothing to manage here yet.</h1>
+		<strong>Shared storage is not part of campaigns yet.</strong>
 		<span>
-			The forge workshop tracks a different equipment history. It will not be presented here as
-			shared supplies until custody, packing, and mission-return rules are part of the campaign.
+			For now, each Tower expedition report lists what the company brought back. Gear and supplies
+			will appear here once the Village has a storeroom.
 		</span>
+		<nav class="inventory-next" aria-label="Where to go instead">
+			<a class="primary" href={resolve('/tower')}>Go to the Tower</a>
+			<a href={resolve('/missions')}>See objectives</a>
+		</nav>
 	</div>
 </section>
 
@@ -109,6 +117,35 @@
 		color: rgba(239, 233, 221, 0.5);
 		font-size: 0.78rem;
 		line-height: 1.65;
+	}
+
+	.inventory-next {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+		margin-top: 1.6rem;
+	}
+
+	.inventory-next a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.6rem;
+		padding: 0.5rem 1rem;
+		border: 1px solid rgba(224, 181, 108, 0.35);
+		color: #f4ecdf;
+		font-size: 0.86rem;
+		text-decoration: none;
+	}
+
+	.inventory-next a.primary {
+		border-color: #6ed6de;
+		background: #1d6d74;
+		font-weight: 600;
+	}
+
+	.inventory-next a:hover,
+	.inventory-next a:focus-visible {
+		border-color: #6ed6de;
 	}
 
 	@media (max-width: 650px) {
