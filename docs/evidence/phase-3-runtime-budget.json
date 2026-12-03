@@ -1,11 +1,11 @@
 {
 	"schemaVersion": "web-build-budget-v1",
 	"budgets": {
-		"initialJavaScriptGzipBytes": 700000,
+		"initialJavaScriptGzipBytes": 43727,
 		"villageRouteLoadedJavaScriptGzipBytes": 700000
 	},
 	"measurements": {
-		"initialJavaScriptGzipBytes": 43789,
+		"initialJavaScriptGzipBytes": 43727,
 		"villageRouteLoadedJavaScriptGzipBytes": 368387,
 		"largestRuntimeLazyChunkGzipBytes": 171026
 	},
