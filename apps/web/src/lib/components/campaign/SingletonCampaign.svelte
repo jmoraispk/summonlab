@@ -6,7 +6,7 @@
 	import PlayerMenu from '$lib/components/PlayerMenu.svelte';
 	import RunConnection from '$lib/components/RunConnection.svelte';
 	import CityScreen from '$lib/components/city/CityScreen.svelte';
-	import type { CityIntent, CitySummonIntent } from '$lib/city';
+	import type { CityFirstEmberFacility, CityIntent, CitySummonIntent } from '$lib/city';
 	import type { CampaignPageData } from '$lib/server/singleton-village-page';
 
 	let { data }: { data: CampaignPageData } = $props();
@@ -67,6 +67,21 @@
 			body: JSON.stringify({ step: 3 })
 		});
 		await responseMessage(response, 'The introductions stayed open.');
+		await invalidateAll();
+	}
+
+	async function bindFirstEmber(buildingId: CityFirstEmberFacility): Promise<void> {
+		const rationale = {
+			kitchen: 'feed-everyone',
+			dormitory: 'protect-recovery',
+			'training-ground': 'prepare-tower'
+		}[buildingId];
+		const response = await fetch(`/api/runs/${data.snapshot.runId}/first-ember`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ action: 'commit', buildingId, rationale })
+		});
+		await responseMessage(response, 'The First Ember did not take hold. Try again.');
 		await invalidateAll();
 	}
 
@@ -152,6 +167,7 @@
 			onSummon={summonHero}
 			onAskFirstQuestion={askFirstQuestion}
 			onCompleteIntroduction={completeIntroduction}
+			onBindFirstEmber={bindFirstEmber}
 			pendingIntent={pendingCityIntent}
 			intentError={cityIntentError}
 			onEquipmentChanged={refreshProjection}

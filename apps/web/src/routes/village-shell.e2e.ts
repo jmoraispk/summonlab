@@ -228,6 +228,8 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	await page.getByRole('link', { name: 'Missions', exact: true }).click();
 	await expect(page).toHaveURL('/missions');
 	await expect(page.getByTestId('village-missions')).toContainText(currentMission.title);
+	await expect(page.getByTestId('mission-action')).toHaveAttribute('href', '/tower');
+	await expect(page.getByTestId('village-missions')).toContainText('Opens after');
 
 	await page.getByRole('link', { name: 'Inventory', exact: true }).click();
 	await expect(page).toHaveURL('/inventory');
