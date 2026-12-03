@@ -213,6 +213,18 @@ export interface CityOccupancyRow {
 	readonly powerState: 'powered' | 'reserve' | 'unpowered';
 }
 
+export type CityFirstEmberFacility = 'kitchen' | 'dormitory' | 'training-ground';
+
+export interface CityFirstEmber {
+	readonly status: 'unrecovered' | 'available' | 'committed';
+	readonly buildingId: CityFirstEmberFacility | null;
+	readonly reactions: readonly {
+		readonly heroId: string;
+		readonly name: string;
+		readonly stance: 'support' | 'accept' | 'question' | 'oppose';
+	}[];
+}
+
 export interface CityViewModel {
 	readonly runId: string;
 	readonly expectedVersion: number;
@@ -231,6 +243,7 @@ export interface CityViewModel {
 	readonly objectives: CampaignObjectiveProjection | null;
 	readonly inventory: EquipmentWorkshopProjection | null;
 	readonly tower: TowerView;
+	readonly firstEmber: CityFirstEmber | null;
 	readonly eventCue: AuthoritativeEvent | null;
 }
 
