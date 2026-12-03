@@ -13,6 +13,11 @@
 	}: { view: CityViewModel; onChanged?: () => void | Promise<void> } = $props();
 	let busy = $state(false);
 	let error = $state<string | null>(null);
+	let notice = $state<string | null>(null);
+
+	function zoneLabelAt(tileId: string): string {
+		return active?.tiles.find((tile) => tile.tileId === tileId)?.zoneLabel ?? 'the passage';
+	}
 
 	async function command<T extends { message?: string }>(
 		path: string,
@@ -59,6 +64,7 @@
 			floors={view.tower.floors}
 			{busy}
 			onExplore={async (floorId) => {
+				notice = null;
 				await command('start', { floorId });
 			}}
 		/>
@@ -68,6 +74,7 @@
 			{exploration}
 			party={explorationParty}
 			{busy}
+			{notice}
 			onMove={async (destinationTileId) => {
 				const payload = await command<{ message?: string; travel: ExplorationTravelResult }>(
 					'move',
@@ -93,14 +100,17 @@
 		<TowerEncounter
 			floorName={active.floorName}
 			positionTileId={active.positionTileId}
+			locationLabel={zoneLabelAt(active.positionTileId)}
 			encounterRequest={view.tower.encounterRequest}
 			{busy}
 			onComplete={async (receipt) => {
+				const place = zoneLabelAt(active.positionTileId);
 				const settled = await command('encounter', {
 					attemptId: active.attemptId,
 					expectedVersion: active.version,
 					receipt
 				});
+				if (settled !== null) notice = `The company cleared the fight at ${place}.`;
 				return settled !== null;
 			}}
 		/>
@@ -111,6 +121,7 @@
 			outcome={view.tower.outcome}
 			loot={view.tower.loot}
 			onExploreAgain={async () => {
+				notice = null;
 				await command('start', { floorId: 'tower-floor-01' });
 			}}
 		/>

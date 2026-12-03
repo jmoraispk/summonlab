@@ -23,12 +23,14 @@
 	let {
 		floorName,
 		positionTileId,
+		locationLabel,
 		encounterRequest,
 		onComplete,
 		busy = false
 	}: {
 		floorName: string;
 		positionTileId: string;
+		locationLabel: string;
 		encounterRequest: ExplorationEncounterRequest;
 		onComplete: (receipt: ExplorationCombatReceipt) => Promise<boolean>;
 		busy?: boolean;
@@ -63,7 +65,7 @@
 	}
 </script>
 
-<section class="encounter" aria-labelledby="encounter-title">
+<section class="encounter" aria-labelledby="encounter-title" data-encounter-tile={positionTileId}>
 	<div class="battlefield">
 		{#if started}
 			<RealtimeCombatStage
@@ -86,7 +88,7 @@
 				class="briefing"
 				style:--briefing-art={`url('${assetUrl('/runtime/combat/realtime-study-v1/ruined-threshold-environment-v1.png')}')`}
 			>
-				<p>Automated encounter · {positionTileId}</p>
+				<p>Automated encounter · {locationLabel}</p>
 				<h1 id="encounter-title">Opposition in {floorName}</h1>
 				<p class="summary">
 					Your summoned company will move, choose targets, attack, and resolve this fight from its

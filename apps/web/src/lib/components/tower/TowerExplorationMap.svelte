@@ -11,7 +11,8 @@
 		onMove,
 		onTravelComplete,
 		onExtract,
-		busy = false
+		busy = false,
+		notice = null
 	}: {
 		exploration: TowerExplorationView;
 		party: readonly CityResident[];
@@ -19,9 +20,13 @@
 		onTravelComplete: () => void | Promise<void>;
 		onExtract: () => void | Promise<void>;
 		busy?: boolean;
+		/** What just happened before this map mounted, such as a won encounter. */
+		notice?: string | null;
 	} = $props();
 
 	let moving = $state(false);
+	let travelNotice = $state<string | null>(null);
+	const latestNotice = $derived(travelNotice ?? notice);
 	let visualTileId = $state<string | null>(null);
 	const effectiveVisualTileId = $derived(visualTileId ?? exploration.positionTileId);
 	const destinations = $derived(
@@ -49,6 +54,30 @@
 		return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 	}
 
+	function plural(count: number, one: string, many: string): string {
+		return `${count} ${count === 1 ? one : many}`;
+	}
+
+	function placeOf(tileId: string): string {
+		return exploration.tiles.find((tile) => tile.tileId === tileId)?.zoneLabel ?? 'the passage';
+	}
+
+	function describeLoot(loot: TowerExplorationView['pendingLoot']): string {
+		return loot
+			.map((item) => `${item.key.replaceAll('-', ' ')}${item.amount > 1 ? ` ×${item.amount}` : ''}`)
+			.join(', ');
+	}
+
+	function describeTravel(travel: ExplorationTravelResult, lootBefore: number): string {
+		const place = placeOf(travel.destinationTileId);
+		const found = exploration.pendingLoot.slice(lootBefore);
+		if (found.length > 0) return `Found ${describeLoot(found)} at ${place}.`;
+		if (travel.destinationTileId !== travel.requestedTileId) {
+			return `The company stopped at ${place} before reaching ${placeOf(travel.requestedTileId)}.`;
+		}
+		return `Arrived at ${place}.`;
+	}
+
 	function tileLabel(
 		tile: TowerExplorationView['tiles'][number],
 		destination: TowerExplorationView['destinations'][number] | undefined
@@ -58,7 +87,9 @@
 		if (destination?.intent === 'encounter') {
 			return `Engage enemies at ${destination.zoneLabel}`;
 		}
-		if (destination) return `Travel to ${destination.zoneLabel}, ${destination.distance} tiles`;
+		if (destination) {
+			return `Travel to ${destination.zoneLabel}, ${plural(destination.distance, 'tile', 'tiles')}`;
+		}
 		if (tile.knowledge === 'revealed' && tile.walkable) {
 			return `${tile.zoneLabel ?? 'Revealed passage'}. No safe route avoids enemy-controlled tiles.`;
 		}
@@ -68,6 +99,8 @@
 	async function travelTo(tileId: string) {
 		if (controlsBusy || !destinations.has(tileId)) return;
 		moving = true;
+		travelNotice = null;
+		const lootBefore = exploration.pendingLoot.length;
 		try {
 			const travel = await onMove(tileId);
 			if (!travel) return;
@@ -78,6 +111,7 @@
 				if (shouldPause) await wait(135);
 			}
 			await onTravelComplete();
+			travelNotice = describeTravel(travel, lootBefore);
 		} finally {
 			moving = false;
 		}
@@ -91,8 +125,15 @@
 			<h1 id="exploration-title">{exploration.floorName}</h1>
 		</div>
 		<div class="status">
-			<span>{exploration.revealedCount} tiles known · {exploration.pendingLoot.length} finds</span
-			><b>Position {effectiveVisualTileId}</b>
+			<span
+				>{plural(exploration.revealedCount, 'tile', 'tiles')} known · {plural(
+					exploration.pendingLoot.length,
+					'find',
+					'finds'
+				)}</span
+			><b data-testid="tower-position" data-position-tile={effectiveVisualTileId}
+				>At {visualTile?.zoneLabel ?? 'the passage'}</b
+			>
 		</div>
 	</header>
 	<div class="layout">
@@ -143,6 +184,9 @@
 		<aside>
 			<p>Route planning</p>
 			<h2>{moving ? 'Company moving' : 'Choose a destination'}</h2>
+			{#if latestNotice && !moving}
+				<p class="notice" role="status" data-testid="tower-notice">{latestNotice}</p>
+			{/if}
 			<p class="guidance">
 				Cyan tiles have a safe route. Red tiles deliberately begin an encounter. Enemy-adjacent
 				passages stay unavailable.
@@ -152,7 +196,9 @@
 					type="button"
 					disabled={controlsBusy || !exploration.objectiveComplete}
 					onclick={onExtract}
-					>{exploration.objectiveComplete ? 'Extract to Village' : 'Objective required'}</button
+					>{exploration.objectiveComplete
+						? 'Extract to Village'
+						: 'Extract after recovering the objective'}</button
 				>{/if}
 		</aside>
 	</div>
@@ -282,6 +328,18 @@
 	}
 	aside h2 {
 		margin-bottom: 1rem;
+	}
+	aside .notice {
+		margin: 0 0 1rem;
+		padding: 0.65rem 0.8rem;
+		border-left: 3px solid #f0b45c;
+		background: #1b150d;
+		color: #f6e3c4;
+		font:
+			400 0.86rem/1.45 Georgia,
+			serif;
+		letter-spacing: 0;
+		text-transform: none;
 	}
 	aside .guidance {
 		color: #c6c4bd;

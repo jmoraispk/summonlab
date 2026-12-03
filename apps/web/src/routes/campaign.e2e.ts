@@ -132,17 +132,17 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(page.locator('[data-floor]')).toHaveCount(5);
 	await page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore' }).click();
 	await expect(page.getByRole('heading', { name: /The Unlit Muster/u })).toBeVisible();
-	await expect(page.getByText(/Position f001-r016-c005/u)).toBeVisible();
+	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
 
 	await page.reload();
-	await expect(page.getByText(/Position f001-r016-c005/u)).toBeVisible();
+	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
 	await page.locator('[data-tile-id="f001-r011-c005"]').click();
-	await expect(page.getByText(/Position f001-r013-c005/u)).toBeVisible();
+	await expect(page.locator('[data-position-tile="f001-r013-c005"]')).toBeVisible();
 	await page.locator('[data-tile-id="f001-r008-c005"]').click();
-	await expect(page.getByText(/Position f001-r008-c005/u)).toBeVisible();
+	await expect(page.locator('[data-position-tile="f001-r008-c005"]')).toBeVisible();
 	await page.locator('[data-tile-id="f001-r005-c005"]').click();
 	await expect(page.getByRole('heading', { name: /Opposition in/u })).toBeVisible();
-	await expect(page.getByText(/f001-r005-c005/u)).toBeVisible();
+	await expect(page.locator('[data-encounter-tile="f001-r005-c005"]')).toBeVisible();
 	await page.getByRole('button', { name: 'Start automated fight' }).click();
 	const automatedStage = page.getByTestId('realtime-combat-pixi-host');
 	await expect(automatedStage).toBeVisible();
@@ -153,15 +153,19 @@ test('enters the canonical Village and summons the first company in place', asyn
 			.map((hero) => hero.draft.manifest.characterId)
 			.join(',')
 	);
-	await expect(page.getByText(/Position f001-r005-c005/u)).toBeVisible({ timeout: 60_000 });
+	await expect(page.locator('[data-position-tile="f001-r005-c005"]')).toBeVisible({
+		timeout: 60_000
+	});
 
 	await page.locator('[data-tile-id="f001-r001-c005"]').click();
 	await expect(page.getByRole('heading', { name: /Opposition in/u })).toBeVisible();
-	await expect(page.getByText(/f001-r001-c005/u)).toBeVisible();
+	await expect(page.locator('[data-encounter-tile="f001-r001-c005"]')).toBeVisible();
 	await page.getByRole('button', { name: 'Start automated fight' }).click();
-	await expect(page.getByText(/Position f001-r001-c005/u)).toBeVisible({ timeout: 60_000 });
+	await expect(page.locator('[data-position-tile="f001-r001-c005"]')).toBeVisible({
+		timeout: 60_000
+	});
 	await page.locator('[data-tile-id="f001-r000-c005"]').click();
-	await expect(page.getByText(/Position f001-r000-c005/u)).toBeVisible();
+	await expect(page.locator('[data-position-tile="f001-r000-c005"]')).toBeVisible();
 
 	for (const tileId of ['f001-r005-c005', 'f001-r010-c005', 'f001-r015-c005', 'f001-r016-c005']) {
 		await page.locator(`[data-tile-id="${tileId}"]`).click();
