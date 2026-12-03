@@ -19,7 +19,8 @@
 <style>
 	.ledger {
 		position: absolute;
-		right: 0.75rem;
+		/* Bottom-left: the fixed objective chip and pause button own the bottom-right corner. */
+		left: 0.75rem;
 		bottom: 0.75rem;
 		z-index: 35;
 		width: min(31rem, calc(100% - 1.5rem));
