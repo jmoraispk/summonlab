@@ -148,8 +148,8 @@
 <style>
 	.ember-choice,
 	.ember-pill {
-		position: absolute;
-		top: 0.9rem;
+		position: fixed;
+		top: 5.4rem;
 		left: 50%;
 		z-index: 45;
 		transform: translateX(-50%);
@@ -340,13 +340,19 @@
 
 		.ember-choice {
 			width: auto;
-			margin-top: 0.5rem;
+			margin: 0.2rem 0.3rem 0;
 			padding: 0.9rem;
 		}
 
 		.ember-pill {
-			width: 100%;
-			margin-top: 0.5rem;
+			width: calc(100% - 0.6rem);
+			margin: 0.2rem 0.3rem 0;
+		}
+
+		/* Clear the objective chip that floats above the phone dock. */
+		.ember-choice:last-child,
+		.ember-pill:last-child {
+			margin-bottom: 3.6rem;
 		}
 
 		h2 {

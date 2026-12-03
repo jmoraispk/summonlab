@@ -74,9 +74,6 @@
 				onOpenSummoningHouse={openSummoningHouse}
 			/>
 			<CityOccupancyLedger rows={view.occupancy} />
-			{#if view.firstEmber && onBindFirstEmber}
-				<CityFirstEmberChoice firstEmber={view.firstEmber} onBind={onBindFirstEmber} />
-			{/if}
 			{#if summoningHouseOpen}
 				<SummoningHouse
 					introduction={view.introduction}
@@ -87,6 +84,9 @@
 				/>
 			{/if}
 		</div>
+		{#if view.firstEmber && onBindFirstEmber}
+			<CityFirstEmberChoice firstEmber={view.firstEmber} onBind={onBindFirstEmber} />
+		{/if}
 	{:else if view.mode === 'residents'}
 		<VillageResidentsPanel residents={view.residents} />
 	{:else if view.mode === 'tower'}
