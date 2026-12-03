@@ -60,6 +60,10 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(page.getByTestId('city-screen')).toBeVisible();
 	await expect(page.getByTestId('campaign-onboarding')).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(0);
+	const nextPlace = page.getByTestId('city-facility-label').filter({
+		has: page.getByTestId('city-next-place')
+	});
+	await expect(nextPlace).toHaveAttribute('data-facility', 'summoning-circle');
 	const dismissReturnSummary = async () => {
 		const continueButton = page.getByRole('button', { name: 'Continue to settlement' });
 		if (await continueButton.isVisible()) await continueButton.click();
@@ -138,6 +142,7 @@ test('enters the canonical Village and summons the first company in place', asyn
 	}
 	await house.getByRole('button', { name: 'Finish introductions' }).click();
 	await expect(house).toHaveCount(0);
+	await expect(nextPlace).toHaveAttribute('data-facility', 'tower-portal');
 	await expect(destinations.and(page.locator('[aria-disabled="true"]'))).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
 	await expect(nextStep.getByRole('link', { name: /Go to the Tower/u })).toBeVisible();

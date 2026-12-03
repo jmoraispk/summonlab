@@ -48,6 +48,18 @@
 	let lastPointer: { x: number; y: number } | null = null;
 	let pointerTravel = 0;
 	const gameTime = $derived(view.gameTime.slice(11, 16));
+	/** The place on the map where the player's next step happens, if there is one. */
+	const nextFacilityId = $derived.by((): CityFacility['facilityId'] | null => {
+		if (view.introduction.stage !== 'complete') return 'summoning-circle';
+		switch (view.objectives?.activeObjectiveId) {
+			case 'forge-the-starter-arms':
+			case 'recover-the-first-ember':
+			case 'cross-the-tower-threshold':
+				return 'tower-portal';
+			default:
+				return null;
+		}
+	});
 
 	const fitScale = $derived(Math.max(viewportWidth / WORLD_WIDTH, viewportHeight / WORLD_HEIGHT));
 	const sceneScale = $derived(fitScale * zoom);
@@ -316,6 +328,7 @@
 						<a
 							class="facility-hotspot"
 							class:selected={selectedFacilityId === facility.facilityId}
+							class:next={nextFacilityId === facility.facilityId}
 							data-facility={facility.facilityId}
 							data-testid="city-facility"
 							style={hotspotStyle(facility)}
@@ -331,6 +344,7 @@
 							type="button"
 							class="facility-hotspot"
 							class:selected={selectedFacilityId === facility.facilityId}
+							class:next={nextFacilityId === facility.facilityId}
 							data-facility={facility.facilityId}
 							data-testid="city-facility"
 							style={hotspotStyle(facility)}
@@ -387,9 +401,14 @@
 				<span
 					class="facility-label"
 					class:selected={selectedFacilityId === facility.facilityId}
+					class:next={nextFacilityId === facility.facilityId}
 					data-facility={facility.facilityId}
 					data-testid="city-facility-label"
-					style={labelStyle(facility)}><i></i><strong>{facility.label}</strong></span
+					style={labelStyle(facility)}
+					><i></i><strong>{facility.label}</strong>{#if nextFacilityId === facility.facilityId}<b
+							class="next-tag"
+							data-testid="city-next-place">Next</b
+						>{/if}</span
 				>
 			{/each}
 
@@ -678,6 +697,40 @@
 	.facility-label.selected i {
 		background: #73d7dd;
 		box-shadow: 0 0 0.7rem #73d7dd;
+	}
+
+	.facility-label.next {
+		max-width: min(17rem, calc(100% - 1rem));
+		border-color: rgba(115, 215, 221, 0.85);
+		box-shadow: 0 0 1.2rem rgba(115, 215, 221, 0.35);
+	}
+
+	.next-tag {
+		padding: 0.12rem 0.38rem;
+		border-radius: 0.25rem;
+		background: #73d7dd;
+		color: #062024;
+		font-size: 0.62rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	/* The static ring marks the place even when motion is reduced; the pulse is decoration. */
+	.facility-hotspot.next {
+		border-color: rgba(115, 215, 221, 0.7);
+		box-shadow: 0 0 1.6rem rgba(115, 215, 221, 0.28);
+		animation: next-place-pulse 2.4s ease-in-out infinite;
+	}
+
+	@keyframes next-place-pulse {
+		0%,
+		100% {
+			box-shadow: 0 0 1.2rem rgba(115, 215, 221, 0.18);
+		}
+		50% {
+			box-shadow: 0 0 2.6rem rgba(115, 215, 221, 0.5);
+		}
 	}
 
 	.resident-anchor {
