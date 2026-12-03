@@ -73,6 +73,8 @@ test('enters the canonical Village and summons the first company in place', asyn
 		'aria-disabled',
 		'true'
 	);
+	const nextStep = page.getByTestId('next-step');
+	await expect(nextStep).toContainText('call your first hero');
 	if (captureDirectory) {
 		await page.screenshot({ path: `${captureDirectory}/village-desktop.png`, fullPage: true });
 		await page.getByRole('button', { name: 'Enter Summoning House' }).click();
@@ -100,7 +102,14 @@ test('enters the canonical Village and summons the first company in place', asyn
 	}
 
 	for (let ordinal = 1; ordinal <= 3; ordinal += 1) {
-		await page.getByRole('button', { name: 'Enter Summoning House' }).click();
+		if (ordinal === 1) {
+			await nextStep.getByRole('button', { name: 'Open the Summoning House' }).click();
+		} else {
+			await expect(nextStep).toContainText(
+				`${ordinal - 1} ${ordinal === 2 ? 'hero has' : 'heroes have'} arrived`
+			);
+			await page.getByRole('button', { name: 'Enter Summoning House' }).click();
+		}
 		const house = page.getByRole('dialog', { name: 'Summoning House' });
 		await expect(house).toBeVisible();
 		await house.getByRole('button', { name: 'Summon next hero' }).click();
@@ -131,6 +140,7 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(house).toHaveCount(0);
 	await expect(destinations.and(page.locator('[aria-disabled="true"]'))).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
+	await expect(nextStep.getByRole('link', { name: /Go to the Tower/u })).toBeVisible();
 
 	await page
 		.getByRole('navigation', { name: 'City destinations' })
