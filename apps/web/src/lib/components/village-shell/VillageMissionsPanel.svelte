@@ -32,6 +32,8 @@
 			<article
 				class:current={objective.status === 'current'}
 				class:complete={objective.status === 'complete'}
+				class:unavailable={objective.status === 'unavailable'}
+				data-objective-status={objective.status}
 			>
 				<div class="ordinal">{String(index + 1).padStart(2, '0')}</div>
 				<div class="copy">
@@ -56,7 +58,9 @@
 						? 'Complete'
 						: objective.status === 'current'
 							? 'Current'
-							: 'Locked'}</strong
+							: objective.status === 'unavailable'
+								? 'Not open yet'
+								: 'Locked'}</strong
 				>
 			</article>
 		{/each}
@@ -206,6 +210,15 @@
 
 	article.complete > strong {
 		color: #859b7a;
+	}
+
+	article.unavailable {
+		opacity: 0.58;
+	}
+
+	article.unavailable h2 {
+		text-decoration: line-through;
+		text-decoration-color: rgba(239, 233, 221, 0.32);
 	}
 
 	@media (max-width: 650px) {

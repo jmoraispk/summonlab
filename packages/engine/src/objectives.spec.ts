@@ -104,7 +104,31 @@ describe('campaign objectives', () => {
 			firstDestinationChosen: false
 		});
 		expect(heard.completedCount).toBe(3);
-		expect(heard.activeObjectiveId).toBe('forge-the-starter-arms');
+		// The starter gear step has no campaign Forge yet, so it must not strand the player.
+		expect(heard.activeObjectiveId).toBe('recover-the-first-ember');
+		expect(heard.objectives.map((objective) => objective.status)).toEqual([
+			'complete',
+			'complete',
+			'complete',
+			'unavailable',
+			'current',
+			'locked',
+			'locked'
+		]);
+		expect(heard.objectives[3]?.evidence).toEqual(['The Forge is not open in campaigns yet.']);
+
+		const entered = projectCampaignObjectives({
+			campaign,
+			snapshot,
+			firstDestinationChosen: false,
+			towerEntered: true
+		});
+		expect(entered.completedCount).toBe(4);
+		expect(entered.activeObjectiveId).toBe('recover-the-first-ember');
+		expect(entered.objectives[6]).toMatchObject({
+			status: 'complete',
+			evidence: ['The company crossed the tower threshold.']
+		});
 		const [firstName, secondName, thirdName] = drafts.map((draft) => draft.manifest.displayName);
 		expect(heard.objectives[1]?.evidence).toEqual([
 			`${firstName}, ${secondName}, and ${thirdName} arrived in Hearth 01.`

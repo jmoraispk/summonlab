@@ -6,7 +6,7 @@
 	},
 	"measurements": {
 		"initialJavaScriptGzipBytes": 43727,
-		"villageRouteLoadedJavaScriptGzipBytes": 369966,
+		"villageRouteLoadedJavaScriptGzipBytes": 373035,
 		"largestRuntimeLazyChunkGzipBytes": 171026
 	},
 	"status": {

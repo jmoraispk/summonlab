@@ -165,6 +165,7 @@ async function loadCampaignPage(databaseUrl: string, campaign: CampaignRun, mode
 						objectives: campaignView.objectives,
 						inventory: equipment,
 						tower,
+						firstEmber: cityState.settlement.firstEmber,
 						eventCue: null
 					})
 				: null,
