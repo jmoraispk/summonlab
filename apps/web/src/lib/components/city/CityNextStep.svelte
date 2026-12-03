@@ -163,5 +163,11 @@
 			width: calc(100% - 0.6rem);
 			justify-content: center;
 		}
+
+		/* Clear the objective chip that floats above the phone dock. */
+		.guide:last-child,
+		.guide-pill:last-child {
+			margin-bottom: 3.6rem;
+		}
 	}
 </style>
