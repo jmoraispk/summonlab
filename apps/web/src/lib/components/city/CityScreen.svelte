@@ -17,6 +17,8 @@
 	import CityModeDock from './CityModeDock.svelte';
 	import CityOccupancyLedger from './CityOccupancyLedger.svelte';
 	import CityVillageViewport from './CityVillageViewport.svelte';
+	import CityNextStep from './CityNextStep.svelte';
+	import { nextStepFor } from '$lib/next-step';
 
 	let {
 		view,
@@ -43,6 +45,7 @@
 	} = $props();
 
 	let summoningHouseOpen = $state(false);
+	const nextStep = $derived(nextStepFor(view));
 	let summoningReturnFocus: HTMLElement | null = null;
 
 	function openSummoningHouse() {
@@ -86,6 +89,9 @@
 		</div>
 		{#if view.firstEmber && onBindFirstEmber}
 			<CityFirstEmberChoice firstEmber={view.firstEmber} onBind={onBindFirstEmber} />
+		{/if}
+		{#if nextStep && !summoningHouseOpen}
+			<CityNextStep step={nextStep} onOpenSummoningHouse={openSummoningHouse} />
 		{/if}
 	{:else if view.mode === 'residents'}
 		<VillageResidentsPanel residents={view.residents} />
