@@ -218,6 +218,13 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	});
 	await expect(page.getByTestId('resident-quick-view').locator('button:disabled')).toHaveCount(0);
 
+	await page.getByRole('button', { name: 'Inspect Forge' }).click();
+	const forgeCard = page.getByTestId('facility-card');
+	await expect(forgeCard).toHaveAttribute('data-facility', 'forge');
+	await expect(forgeCard).toContainText('Forging is not open in campaigns yet.');
+	await forgeCard.getByRole('button', { name: 'Close Forge details' }).click();
+	await expect(forgeCard).toHaveCount(0);
+
 	await page.getByRole('link', { name: 'Missions', exact: true }).click();
 	await expect(page).toHaveURL('/missions');
 	await expect(page.getByTestId('village-missions')).toContainText(currentMission.title);
