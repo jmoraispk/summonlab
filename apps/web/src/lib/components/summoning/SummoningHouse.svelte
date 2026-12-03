@@ -188,7 +188,7 @@
 						<textarea bind:value={question} rows="3" maxlength="600"></textarea>
 					</label>
 				{/if}
-				<div class="roster">
+				<div class="roster" aria-live="polite">
 					{#each introduction.summonedHeroes as hero (hero.heroId)}
 						<article>
 							<img src={assetUrl(hero.rosterArt?.publicPath ?? hero.summonArt.publicPath)} alt="" />
@@ -209,6 +209,11 @@
 								onclick={() => (detailsHero = hero)}
 								aria-label={`View ${hero.name} details`}>Details</button
 							>
+							{#if hero.firstReply}
+								<blockquote class="first-reply" aria-label={`${hero.name} answered`}>
+									“{hero.firstReply.exactText}”
+								</blockquote>
+							{/if}
 						</article>
 					{/each}
 				</div>
@@ -377,6 +382,7 @@
 	.roster article {
 		display: grid;
 		grid-template-columns: 3.5rem minmax(0, 1fr);
+		align-content: start;
 		align-items: center;
 		gap: 0.7rem;
 		padding: 0.65rem;
@@ -421,6 +427,18 @@
 		display: grid;
 		place-items: center;
 		color: #70dbb4;
+	}
+
+	.first-reply {
+		grid-column: 1 / -1;
+		margin: 0.2rem 0 0;
+		padding: 0.55rem 0.7rem;
+		border-left: 2px solid #d09a4f;
+		background: #15110c;
+		color: #eadfcd;
+		font:
+			italic 0.86rem/1.45 Georgia,
+			serif;
 	}
 
 	.finish {
