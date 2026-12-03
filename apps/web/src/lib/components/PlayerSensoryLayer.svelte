@@ -168,7 +168,7 @@
 	}
 	.sound-caption {
 		position: fixed;
-		top: 8.55rem;
+		top: 10.6rem;
 		right: 0.75rem;
 		z-index: 90;
 		width: min(20rem, calc(100% - 2rem));
@@ -238,7 +238,7 @@
 			display: none;
 		}
 		.sensory-layer.profile-hearth {
-			top: 6.75rem;
+			top: 7.85rem;
 			right: 0.45rem;
 			left: auto;
 		}
@@ -253,7 +253,7 @@
 		}
 		.profile-hearth + .sensory-effect + .sound-caption,
 		.profile-hearth + .sound-caption {
-			top: 9.7rem;
+			top: 11rem;
 			right: 0.45rem;
 			left: auto;
 		}

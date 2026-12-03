@@ -242,8 +242,8 @@
 	.presence {
 		position: fixed;
 		z-index: 70;
-		top: 5.8rem;
-		right: 1rem;
+		top: 8.45rem;
+		right: 0.75rem;
 		display: flex;
 		align-items: center;
 		gap: 0.45rem;
@@ -461,6 +461,12 @@
 		background: #d4a653;
 		color: #090a0e;
 		cursor: pointer;
+	}
+	@media (max-width: 650px) {
+		.presence {
+			top: 8.35rem;
+			right: 3.3rem;
+		}
 	}
 	@media (max-width: 620px) {
 		.recap header {
