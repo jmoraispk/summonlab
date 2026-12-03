@@ -70,16 +70,52 @@
 		await invalidateAll();
 	}
 
+	function postCityIntent(intent: CityIntent): Promise<Response> {
+		return fetch(`/api/runs/${data.snapshot.runId}/city-actions`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(intent)
+		});
+	}
+
+	async function conflictCode(response: Response): Promise<string | null> {
+		if (response.status !== 409) return null;
+		const body = (await response
+			.clone()
+			.json()
+			.catch(() => ({}))) as { code?: string };
+		return body.code ?? null;
+	}
+
+	function residentName(heroId: string): string {
+		return data.city?.residents.find((resident) => resident.heroId === heroId)?.name ?? 'That hero';
+	}
+
 	async function submitCityIntent(intent: CityIntent) {
 		if (pendingCityIntent) return;
 		pendingCityIntent = intent;
 		cityIntentError = null;
 		try {
-			const response = await fetch(`/api/runs/${data.snapshot.runId}/city-actions`, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(intent)
-			});
+			let response = await postCityIntent(intent);
+			if ((await conflictCode(response)) === 'STALE_RUN_VERSION') {
+				// The settlement advanced between render and click (a clock tick or a resident's own
+				// plan). Refresh once and resend if the order still applies to the hero.
+				await invalidateAll();
+				const resident = data.city?.residents.find(({ heroId }) => heroId === intent.heroId);
+				if (data.city && resident?.availableActions.includes(intent.action)) {
+					response = await postCityIntent({
+						...intent,
+						expectedVersion: data.city.expectedVersion
+					});
+				}
+			}
+			const conflict = await conflictCode(response);
+			if (conflict === 'STALE_RUN_VERSION' || conflict === 'ILLEGAL_ACTION') {
+				await invalidateAll();
+				throw new Error(
+					`${residentName(intent.heroId)} can't take that order right now. The Village view is up to date; choose again.`
+				);
+			}
 			await responseMessage(response, 'The resident action was not recorded.');
 			await invalidateAll();
 		} catch (error) {
