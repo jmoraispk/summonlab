@@ -51,7 +51,11 @@
 </script>
 
 <section class="city-screen" data-testid="city-screen">
-	<CityModeDock current={view.mode} />
+	<CityModeDock
+		current={view.mode}
+		locked={view.introduction.stage !== 'complete'}
+		onOpenSummoningHouse={view.mode === 'village' ? openSummoningHouse : undefined}
+	/>
 	{#if view.mode === 'village'}
 		<div class="village-stage">
 			<CityVillageViewport
