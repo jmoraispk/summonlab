@@ -91,7 +91,16 @@ export const CampaignSummonRequestSchema = z
 	})
 	.strict();
 
-export const CampaignObjectiveStatusSchema = z.enum(['complete', 'current', 'locked']);
+/**
+ * `unavailable` marks a designed objective whose system is not open in campaigns yet. It never
+ * becomes current, so it cannot strand the player on a step they cannot take.
+ */
+export const CampaignObjectiveStatusSchema = z.enum([
+	'complete',
+	'current',
+	'locked',
+	'unavailable'
+]);
 
 export const CampaignObjectiveSchema = z
 	.object({
