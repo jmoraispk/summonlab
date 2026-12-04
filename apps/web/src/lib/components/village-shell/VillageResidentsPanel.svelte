@@ -2,17 +2,27 @@
 	import { assetUrl } from '$lib/asset-url';
 	import HeroArtPlaceholder from '$lib/components/HeroArtPlaceholder.svelte';
 	import type { CityResident } from '$lib/city';
+	import { resolve } from '$app/paths';
 
 	let { residents }: { residents: readonly CityResident[] } = $props();
+
+	/** Needs a player acts on: high hunger or fatigue means the hero should eat or rest. */
+	function need(resident: CityResident, label: 'Hunger' | 'Fatigue'): string | null {
+		return resident.detailRows.find((row) => row.label === label)?.value ?? null;
+	}
 </script>
 
 <section class="resident-ledger" data-testid="village-residents" aria-labelledby="residents-title">
 	<header>
 		<div>
-			<p>Company ledger · {residents.length} autonomous residents</p>
+			<p>Your company · {residents.length} {residents.length === 1 ? 'hero' : 'heroes'}</p>
 			<h1 id="residents-title">The people behind the summons</h1>
 		</div>
-		<span>Their locations, beliefs, and first words come from this campaign’s current state.</span>
+		<span
+			>Heroes look after themselves between your orders. Check how each one is doing here. To send
+			someone to rest or train, <a href={resolve('/village')}>select them on the Village map</a
+			>.</span
+		>
 	</header>
 
 	<div class="resident-grid">
@@ -38,15 +48,32 @@
 				</div>
 				<dl>
 					<div>
-						<dt>Now</dt>
+						<dt>Doing now</dt>
 						<dd>{resident.activity}</dd>
 					</div>
 					<div>
-						<dt>Relationship</dt>
+						<dt>Health</dt>
+						<dd>
+							{resident.health
+								? `${resident.health.current} / ${resident.health.maximum}`
+								: 'Unavailable'}
+						</dd>
+					</div>
+					{#each ['Hunger', 'Fatigue'] as const as label (label)}
+						{@const value = need(resident, label)}
+						{#if value}
+							<div data-need={label.toLowerCase()}>
+								<dt>{label}</dt>
+								<dd>{value}</dd>
+							</div>
+						{/if}
+					{/each}
+					<div>
+						<dt>Feeling toward you</dt>
 						<dd>{resident.relationship}</dd>
 					</div>
 					<div>
-						<dt>Authority</dt>
+						<dt>Respects your authority</dt>
 						<dd>{resident.authority}</dd>
 					</div>
 					<div>
@@ -111,6 +138,17 @@
 		font-size: 0.95rem;
 		font-style: italic;
 		line-height: 1.6;
+	}
+
+	.resident-ledger > header > span a {
+		color: #e7b57a;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.resident-ledger > header > span a:hover,
+	.resident-ledger > header > span a:focus-visible {
+		color: #ffd9a8;
 	}
 
 	.resident-grid {
