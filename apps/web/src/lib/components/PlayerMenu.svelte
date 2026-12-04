@@ -191,7 +191,10 @@
 					>Resume ×</button
 				>
 			</header>
-			<p class="clock-note">Interface paused · the server-owned settlement clock continues.</p>
+			<p class="clock-note">
+				Only this screen is paused. The Village keeps running: time passes and heroes go on with
+				their day.
+			</p>
 			<nav aria-label="Pause menu sections">
 				<button
 					class:active={tab === 'objectives'}
@@ -234,10 +237,10 @@
 				<PlayerSettingsPanel />
 				<div class="run-actions">
 					<div>
-						<span>Run permanence</span>
+						<span>Start over</span>
 						<p>
-							Restarting preserves this run’s replay and begins a fresh copy of the same seeded
-							company.
+							Begin this campaign again from the first visit, with the same three heroes. What
+							happened in this run stays available as a replay.
 						</p>
 					</div>
 					<button
@@ -247,13 +250,9 @@
 						disabled={restarting}
 						data-sound-cue="warning"
 					>
-						{restarting
-							? 'Opening the gate…'
-							: confirmRestart
-								? 'Confirm restart'
-								: 'Restart same seed'}
+						{restarting ? 'Opening the gate…' : confirmRestart ? 'Yes, start over' : 'Start over'}
 					</button>
-					<a href={resolve('/replay/[runId]', { runId })}>Inspect this replay</a>
+					<a href={resolve('/replay/[runId]', { runId })}>Watch this run’s replay</a>
 					<a href={resolve('/')}>Return to title</a>
 				</div>
 				{#if errorMessage}<p class="error" role="alert">{errorMessage}</p>{/if}
