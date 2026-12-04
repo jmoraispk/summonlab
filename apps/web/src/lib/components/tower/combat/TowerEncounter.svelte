@@ -38,6 +38,21 @@
 
 	const registry = new CombatSessionRegistry();
 	const contentCatalog = $derived(combatContentCatalogForEncounterRequest(encounterRequest));
+	/**
+	 * The enemies by kind, with repeats counted: "Goblin Chain Watch ×2". The kind is the floor's
+	 * enemy definition, the same name the floor card lists under known opposition.
+	 */
+	const enemyGroups = $derived.by(() => {
+		const counts: Record<string, number> = {};
+		for (const enemy of encounterRequest.enemies) {
+			const kind = enemy.definitionRef.enemyDefinitionId
+				.split('-')
+				.map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+				.join(' ');
+			counts[kind] = (counts[kind] ?? 0) + 1;
+		}
+		return Object.entries(counts).map(([kind, count]) => (count > 1 ? `${kind} ×${count}` : kind));
+	});
 	let started = $state(false);
 	let paused = $state(false);
 	let settling = $state(false);
@@ -88,12 +103,17 @@
 				class="briefing"
 				style:--briefing-art={`url('${assetUrl('/runtime/combat/realtime-study-v1/ruined-threshold-environment-v1.png')}')`}
 			>
-				<p>Automated encounter · {locationLabel}</p>
+				<p>Fight · {locationLabel}</p>
 				<h1 id="encounter-title">Opposition in {floorName}</h1>
 				<p class="summary">
-					Your summoned company will move, choose targets, attack, and resolve this fight from its
-					current policy. The result is the same canonical encounter used by every presentation.
+					Your company fights on its own: heroes move, pick targets, and attack without orders. You
+					can pause the fight at any time.
 				</p>
+				<ul class="enemies" aria-label="Enemies">
+					{#each enemyGroups as enemy (enemy)}
+						<li>{enemy}</li>
+					{/each}
+				</ul>
 				<ul aria-label="Expedition party">
 					{#each encounterRequest.party as hero (hero.heroRef.heroId)}
 						<li>{hero.displayName}</li>
@@ -107,8 +127,8 @@
 		{#if started}
 			<div class="combat-hud">
 				<div>
-					<p>Automated combat</p>
-					<strong>{snapshot?.lastEvent ?? 'Loading approved combat assets…'}</strong>
+					<p>Fight in progress</p>
+					<strong>{snapshot?.lastEvent ?? 'Getting the fight ready…'}</strong>
 				</div>
 				<button
 					type="button"
@@ -140,8 +160,8 @@
 			</div>
 		</dl>
 		<p class="explain">
-			Movement and attacks are automatic. The server replays and verifies the completed receipt
-			before the expedition can continue.
+			Heroes and enemies move and attack on their own. When the fight ends, the result is saved and
+			the expedition continues from this spot.
 		</p>
 		{#if rejection}<p class="failure" role="alert">{rejection.summary}</p>{/if}
 		{#if unavailable}<p class="failure" role="alert">{unavailable.message}</p>{/if}
@@ -220,6 +240,15 @@
 		padding: 0.4rem 0.65rem;
 		border: 1px solid #d99b5555;
 		background: #080a0ecc;
+	}
+	ul.enemies li {
+		border-color: #ec725d88;
+		background: #2a100dcc;
+		color: #ffd9cf;
+	}
+	ul.enemies li::before {
+		content: 'Enemy · ';
+		color: #ec725d;
 	}
 	button {
 		width: fit-content;

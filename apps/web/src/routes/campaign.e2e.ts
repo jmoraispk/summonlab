@@ -167,6 +167,8 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(page.locator('[data-position-tile="f001-r008-c005"]')).toBeVisible();
 	await page.locator('[data-tile-id="f001-r005-c005"]').click();
 	await expect(page.getByRole('heading', { name: /Opposition in/u })).toBeVisible();
+	// The fight briefing names the enemies the floor card listed as known opposition.
+	await expect(page.getByRole('list', { name: 'Enemies' })).toHaveText('Goblin Chain Watch ×2');
 	await expect(page.locator('[data-encounter-tile="f001-r005-c005"]')).toBeVisible();
 	await page.getByRole('button', { name: 'Start automated fight' }).click();
 	const automatedStage = page.getByTestId('realtime-combat-pixi-host');
