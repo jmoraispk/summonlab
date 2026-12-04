@@ -43,8 +43,8 @@ function projectFloor(
 		knownMonsters: mission.monsterDuties.map((duty) => titleCase(duty.dutySlotId)),
 		rewards: mission.rewards.grants.map((grant) => `${titleCase(grant.key)} ×${grant.amount}`),
 		status,
-		lockReason:
-			status === 'locked' ? `Clear Floor ${String(floorNumber - 1).padStart(2, '0')} first.` : null
+		// Only Floor 01 can be explored in campaigns, so clearing a floor does not open the next one yet.
+		lockReason: status === 'locked' ? 'Only Floor 01 can be explored for now.' : null
 	};
 }
 
