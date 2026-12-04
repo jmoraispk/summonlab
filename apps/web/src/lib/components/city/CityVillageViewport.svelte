@@ -49,6 +49,8 @@
 	let lastPointer: { x: number; y: number } | null = null;
 	let pointerTravel = 0;
 	const gameTime = $derived(view.gameTime.slice(11, 16));
+	/** Needs shown in the quick view, so the player can see who should rest. */
+	const NEED_LABELS = ['Hunger', 'Fatigue'];
 	/** The place on the map where the player's next step happens, if there is one. */
 	const nextFacilityId = $derived.by((): CityFacility['facilityId'] | null => {
 		if (view.introduction.stage !== 'complete') return 'summoning-circle';
@@ -91,6 +93,9 @@
 		selectedHeroId
 			? (view.residents.find((resident) => resident.heroId === selectedHeroId) ?? null)
 			: null
+	);
+	const selectedNeeds = $derived(
+		selectedHero ? selectedHero.detailRows.filter((row) => NEED_LABELS.includes(row.label)) : []
 	);
 	const detailHero = $derived(
 		detailHeroId
@@ -590,12 +595,18 @@
 							>
 						</div>
 						<div><span>Activity</span><strong>{selectedHero.activity}</strong></div>
+						{#each selectedNeeds as row (row.label)}
+							<div data-need={row.label.toLowerCase()}>
+								<span>{row.label}</span><strong>{row.value}</strong>
+							</div>
+						{/each}
 					</div>
 					<div class="resident-actions">
 						{#if selectedHero.availableActions.includes('court-training')}
 							<button
 								type="button"
 								disabled={pendingIntent !== null}
+								aria-describedby="order-train-note"
 								onclick={() => submitIntent(selectedHero, 'court-training')}>Court training</button
 							>
 						{/if}
@@ -603,11 +614,27 @@
 							<button
 								type="button"
 								disabled={pendingIntent !== null}
+								aria-describedby="order-rest-note"
 								onclick={() => submitIntent(selectedHero, 'rest')}>Rest</button
 							>
 						{/if}
 						<button type="button" onclick={() => openDetails(selectedHero)}>Details</button>
 					</div>
+					{#if selectedHero.availableActions.includes('rest')}
+						<ul class="order-notes" data-testid="resident-order-notes">
+							<li id="order-train-note">
+								<b>Court training</b> sends them to the Training Grounds for experience and sword skill.
+								It leaves them hungrier and more tired, with a small chance of injury.
+							</li>
+							<li id="order-rest-note">
+								<b>Rest</b> sends them to sleep in the Dormitory to recover fatigue and health.
+							</li>
+						</ul>
+					{:else}
+						<p class="order-notes" data-testid="resident-order-notes">
+							{selectedHero.name} can't take orders right now ({selectedHero.activity}).
+						</p>
+					{/if}
 					{#if intentError}<p class="intent-error" role="alert">{intentError}</p>{/if}
 				</div>
 			{/if}
@@ -1104,6 +1131,22 @@
 		border-color: #c97848;
 		background: #c97848;
 		color: #160b05;
+	}
+
+	.order-notes {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0.6rem 0 0;
+		padding: 0;
+		color: #cbbda6;
+		font-size: 0.68rem;
+		line-height: 1.4;
+		list-style: none;
+	}
+
+	.order-notes b {
+		color: #f6eddf;
+		font-weight: 600;
 	}
 
 	.intent-error {
