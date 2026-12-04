@@ -153,6 +153,9 @@ test('enters the canonical Village and summons the first company in place', asyn
 		.click();
 	await expect(page).toHaveURL('/tower');
 	await expect(page.getByTestId('tower-screen')).toBeVisible();
+	// Floor 01's card lists what its map holds, matching what extraction pays.
+	await expect(page.locator('[data-floor="1"]')).toContainText('Company experience ×25');
+	await expect(page.locator('[data-floor="1"]')).not.toContainText('Party Experience');
 	await expect(page.getByRole('heading', { name: 'Choose a floor' })).toBeVisible();
 	await expect(page.locator('[data-floor]')).toHaveCount(5);
 	await page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore' }).click();

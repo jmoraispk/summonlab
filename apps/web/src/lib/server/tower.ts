@@ -10,6 +10,8 @@ import {
 
 import type { TowerFloorView, TowerView } from '$lib/city';
 
+import { explorationFinds } from './tower-finds';
+
 function titleCase(value: string): string {
 	return value
 		.split('-')
@@ -41,7 +43,11 @@ function projectFloor(
 			mission.objectives.find((objective) => objective.primary)?.title ??
 			mission.objectives[0]!.title,
 		knownMonsters: mission.monsterDuties.map((duty) => titleCase(duty.dutySlotId)),
-		rewards: mission.rewards.grants.map((grant) => `${titleCase(grant.key)} ×${grant.amount}`),
+		// An explorable floor lists what its map holds; the mission grants are not paid by exploration.
+		rewards:
+			mission.missionId === TOWER_FLOOR_01_EXPLORATION.floorId
+				? explorationFinds(TOWER_FLOOR_01_EXPLORATION)
+				: mission.rewards.grants.map((grant) => `${titleCase(grant.key)} ×${grant.amount}`),
 		status,
 		lockReason:
 			status === 'locked' ? `Clear Floor ${String(floorNumber - 1).padStart(2, '0')} first.` : null
