@@ -1160,6 +1160,11 @@
 			/* Clear the objective chip and pause button that sit above the phone tab bar. */
 			bottom: calc(9.6rem + env(safe-area-inset-bottom));
 			box-sizing: border-box;
+			/* Never reach up under the map's occupancy bar; scroll inside on short screens. */
+			max-height: calc(
+				100svh - 9.6rem - clamp(20rem, 88vw, 23rem) - 1rem - env(safe-area-inset-bottom)
+			);
+			overflow-y: auto;
 			width: auto;
 		}
 	}
