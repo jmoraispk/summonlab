@@ -167,6 +167,12 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(page.getByTestId('tower-screen')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Choose a floor' })).toBeVisible();
 	await expect(page.locator('[data-floor]')).toHaveCount(5);
+	// Later floors say plainly that they are closed, not that clearing Floor 01 opens them.
+	await expect(page.locator('[data-floor="1"] [data-status]')).toHaveText('Open');
+	await expect(page.locator('[data-floor="2"] [data-status]')).toHaveText('Not open yet');
+	await expect(page.locator('[data-floor="2"]')).toContainText(
+		'Only Floor 01 can be explored for now.'
+	);
 	await page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore' }).click();
 	await expect(page.getByRole('heading', { name: /The Unlit Muster/u })).toBeVisible();
 	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
