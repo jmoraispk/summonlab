@@ -12,7 +12,8 @@
 		onTravelComplete,
 		onExtract,
 		busy = false,
-		notice = null
+		notice = null,
+		objective = null
 	}: {
 		exploration: TowerExplorationView;
 		party: readonly CityResident[];
@@ -22,6 +23,8 @@
 		busy?: boolean;
 		/** What just happened before this map mounted, such as a won encounter. */
 		notice?: string | null;
+		/** The floor's objective title, such as "Recover the First Ember". */
+		objective?: string | null;
 	} = $props();
 
 	let moving = $state(false);
@@ -35,7 +38,33 @@
 	const visualTile = $derived(
 		exploration.tiles.find((tile) => tile.tileId === effectiveVisualTileId) ?? null
 	);
-	const atThreshold = $derived(exploration.positionTileId === 'f001-r016-c005');
+	const ENTRY_TILE_ID = 'f001-r016-c005';
+	const atThreshold = $derived(exploration.positionTileId === ENTRY_TILE_ID);
+	/** What to do next on this floor: find the objective, walk it back, then extract. */
+	const goal = $derived.by(() => {
+		if (!exploration.objectiveComplete) {
+			return {
+				state: 'find',
+				label: 'Goal',
+				title: objective ?? 'Reach the floor objective',
+				how: 'It lies at the far end of the floor, at the top of the map. Red tiles are fights; win them to clear the way.'
+			};
+		}
+		if (!atThreshold) {
+			return {
+				state: 'return',
+				label: 'Head back',
+				title: 'Return to the Tower Threshold',
+				how: `Done: ${objective ?? 'the floor objective'}. Walk back to where you came in, the glowing tile at the bottom, to extract.`
+			};
+		}
+		return {
+			state: 'extract',
+			label: 'Ready',
+			title: 'Extract to bring it home',
+			how: 'The company is back at the Tower Threshold with everything it found.'
+		};
+	});
 	const controlsBusy = $derived(busy || moving);
 
 	$effect(() => {
@@ -154,6 +183,7 @@
 					class:current={tile.tileId === effectiveVisualTileId}
 					class:destination={Boolean(destination)}
 					class:encounter={destination?.intent === 'encounter'}
+					class:exit={exploration.objectiveComplete && tile.tileId === ENTRY_TILE_ID}
 					disabled={controlsBusy || !destination}
 					onclick={() => travelTo(tile.tileId)}
 					aria-label={tileLabel(tile, destination)}
@@ -182,14 +212,19 @@
 			{/if}
 		</div>
 		<aside>
+			<div class="goal" data-testid="tower-goal" data-goal-state={goal.state}>
+				<p>{goal.label}</p>
+				<strong>{goal.title}</strong>
+				<span>{goal.how}</span>
+			</div>
 			<p>Route planning</p>
 			<h2>{moving ? 'Company moving' : 'Choose a destination'}</h2>
 			{#if latestNotice && !moving}
 				<p class="notice" role="status" data-testid="tower-notice">{latestNotice}</p>
 			{/if}
 			<p class="guidance">
-				Cyan tiles have a safe route. Red tiles deliberately begin an encounter. Enemy-adjacent
-				passages stay unavailable.
+				Click a cyan tile to walk there. A red tile starts a fight. You can't walk past enemies
+				until they are beaten.
 			</p>
 			{#if atThreshold}<button
 					class="extract"
@@ -292,6 +327,12 @@
 		background: #f0b45c;
 		box-shadow: 0 0 1rem #f0a43f;
 	}
+	.map button.exit {
+		background: #5a4421;
+		box-shadow:
+			inset 0 0 0 2px #f0b45c,
+			0 0 0.9rem #f0a43f88;
+	}
 	.map button.encounter {
 		border-color: #ec725d;
 		background: #65352e;
@@ -328,6 +369,31 @@
 	}
 	aside h2 {
 		margin-bottom: 1rem;
+	}
+	aside .goal {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0 0 1.2rem;
+		padding: 0 0 1rem;
+		border-bottom: 1px solid #dca56033;
+	}
+	aside .goal p {
+		margin: 0;
+		color: #dca560;
+	}
+	aside .goal strong {
+		font:
+			400 1.2rem/1.25 Georgia,
+			serif;
+	}
+	aside .goal span {
+		color: #c6c4bd;
+		font-size: 0.8rem;
+		line-height: 1.55;
+	}
+	aside .goal[data-goal-state='return'] strong,
+	aside .goal[data-goal-state='extract'] strong {
+		color: #f5d5aa;
 	}
 	aside .notice {
 		margin: 0 0 1rem;
