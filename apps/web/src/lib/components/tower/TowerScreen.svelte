@@ -95,6 +95,8 @@
 		{@const exploration = view.tower.exploration}
 		<TowerExplorationMap
 			{exploration}
+			objective={view.tower.floors.find((floor) => floor.floorId === exploration.floorId)
+				?.objective ?? null}
 			party={explorationParty}
 			{busy}
 			{notice}
