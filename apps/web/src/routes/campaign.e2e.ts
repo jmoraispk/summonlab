@@ -202,7 +202,21 @@ test('enters the canonical Village and summons the first company in place', asyn
 	);
 	await expect(page.getByRole('list', { name: 'Brought back' })).not.toContainText('-');
 	await expect(page.getByTestId('tower-report-next')).toContainText('Next objective:');
+	await expect(page.getByRole('button', { name: 'See all floors' })).toBeVisible();
 	await page.getByRole('link', { name: 'Return to Village' }).click();
 	await expect(page).toHaveURL('/village');
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
+
+	// A later visit to the Tower opens on the floors, with the last expedition summarized.
+	await page
+		.getByRole('navigation', { name: 'City destinations' })
+		.getByRole('link', { name: 'Tower' })
+		.click();
+	await expect(page.getByRole('heading', { name: 'Choose a floor' })).toBeVisible();
+	await expect(page.getByTestId('tower-last-expedition')).toContainText(
+		'Floor objective complete: Recover the First Ember.'
+	);
+	await expect(
+		page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore again' })
+	).toBeVisible();
 });
