@@ -1150,7 +1150,29 @@
 	}
 
 	@media (max-width: 760px) {
-		/* Phones: one row of four needs keeps the quick view short enough to stay above the chip. */
+		/* Phones: the orders come right under the name, so they stay in view on short screens. */
+		.resident-popover {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.resident-actions {
+			order: 1;
+		}
+
+		.resident-status {
+			order: 2;
+		}
+
+		.order-notes {
+			order: 3;
+		}
+
+		.intent-error {
+			order: 4;
+		}
+
+		/* One row of four needs keeps the quick view short enough to stay above the chip. */
 		.resident-status {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 0.35rem;
