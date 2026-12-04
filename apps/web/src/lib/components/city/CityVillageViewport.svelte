@@ -1149,6 +1149,18 @@
 		font-weight: 600;
 	}
 
+	@media (max-width: 760px) {
+		/* Phones: one row of four needs keeps the quick view short enough to stay above the chip. */
+		.resident-status {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0.35rem;
+		}
+
+		.order-notes {
+			font-size: 0.64rem;
+		}
+	}
+
 	.intent-error {
 		margin: 0.5rem 0 0;
 		color: #f0a18d;
