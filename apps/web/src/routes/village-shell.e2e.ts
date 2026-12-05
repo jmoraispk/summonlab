@@ -229,6 +229,17 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	await forgeCard.getByRole('button', { name: 'Close Forge details' }).click();
 	await expect(forgeCard).toHaveCount(0);
 
+	// Residents shows how each hero is doing and where to give them orders.
+	await page.getByRole('link', { name: 'Residents', exact: true }).click();
+	await expect(page).toHaveURL('/residents');
+	const ledger = page.getByTestId('village-residents');
+	await expect(ledger.getByTestId('village-resident')).toHaveCount(3);
+	await expect(ledger.locator('[data-need="hunger"]')).toHaveCount(3);
+	await expect(ledger.locator('[data-need="fatigue"]')).toHaveCount(3);
+	await expect(
+		ledger.getByRole('link', { name: 'select them on the Village map' })
+	).toHaveAttribute('href', '/village');
+
 	await page.getByRole('link', { name: 'Missions', exact: true }).click();
 	await expect(page).toHaveURL('/missions');
 	await expect(page.getByTestId('village-missions')).toContainText(currentMission.title);
