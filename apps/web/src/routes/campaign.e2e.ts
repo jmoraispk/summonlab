@@ -145,6 +145,18 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(nextPlace).toHaveAttribute('data-facility', 'tower-portal');
 	await expect(destinations.and(page.locator('[aria-disabled="true"]'))).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
+	// Most heroes have no approved Village art yet. Their labeled marker still opens the quick view.
+	const namedMarker = page.locator('button.missing-art[data-testid="city-scene-resident"]').first();
+	if ((await namedMarker.count()) > 0) {
+		const markedName = (await namedMarker.locator('strong').innerText()).trim();
+		await expect(namedMarker).toContainText('Resident art unavailable');
+		await namedMarker.click();
+		const markedQuickView = page.getByTestId('resident-quick-view');
+		await expect(markedQuickView).toContainText(markedName);
+		await expect(markedQuickView.getByRole('button', { name: 'Rest' })).toBeVisible();
+		await page.getByRole('button', { name: `Close ${markedName} quick view` }).click();
+		await expect(markedQuickView).toHaveCount(0);
+	}
 	await expect(nextStep.getByRole('link', { name: /Go to the Tower/u })).toBeVisible();
 
 	await page
@@ -153,11 +165,24 @@ test('enters the canonical Village and summons the first company in place', asyn
 		.click();
 	await expect(page).toHaveURL('/tower');
 	await expect(page.getByTestId('tower-screen')).toBeVisible();
+	// Floor 01's card lists what its map holds, matching what extraction pays.
+	await expect(page.locator('[data-floor="1"]')).toContainText('Company experience ×25');
+	await expect(page.locator('[data-floor="1"]')).not.toContainText('Party Experience');
 	await expect(page.getByRole('heading', { name: 'Choose a floor' })).toBeVisible();
 	await expect(page.locator('[data-floor]')).toHaveCount(5);
+	// Later floors say plainly that they are closed, not that clearing Floor 01 opens them.
+	await expect(page.locator('[data-floor="1"] [data-status]')).toHaveText('Open');
+	await expect(page.locator('[data-floor="2"] [data-status]')).toHaveText('Not open yet');
+	await expect(page.locator('[data-floor="2"]')).toContainText(
+		'Only Floor 01 can be explored for now.'
+	);
 	await page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore' }).click();
 	await expect(page.getByRole('heading', { name: /The Unlit Muster/u })).toBeVisible();
 	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
+	// The expedition panel names the goal, then points back to the exit once it is done.
+	const goal = page.getByTestId('tower-goal');
+	await expect(goal).toHaveAttribute('data-goal-state', 'find');
+	await expect(goal).toContainText('Recover the First Ember');
 
 	await page.reload();
 	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
@@ -167,6 +192,8 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(page.locator('[data-position-tile="f001-r008-c005"]')).toBeVisible();
 	await page.locator('[data-tile-id="f001-r005-c005"]').click();
 	await expect(page.getByRole('heading', { name: /Opposition in/u })).toBeVisible();
+	// The fight briefing names the enemies the floor card listed as known opposition.
+	await expect(page.getByRole('list', { name: 'Enemies' })).toHaveText('Goblin Chain Watch ×2');
 	await expect(page.locator('[data-encounter-tile="f001-r005-c005"]')).toBeVisible();
 	await page.getByRole('button', { name: 'Start automated fight' }).click();
 	const automatedStage = page.getByTestId('realtime-combat-pixi-host');
@@ -191,6 +218,8 @@ test('enters the canonical Village and summons the first company in place', asyn
 	});
 	await page.locator('[data-tile-id="f001-r000-c005"]').click();
 	await expect(page.locator('[data-position-tile="f001-r000-c005"]')).toBeVisible();
+	await expect(goal).toHaveAttribute('data-goal-state', 'return');
+	await expect(page.locator('[data-tile-id="f001-r016-c005"]')).toHaveClass(/\bexit\b/u);
 
 	for (const tileId of ['f001-r005-c005', 'f001-r010-c005', 'f001-r015-c005', 'f001-r016-c005']) {
 		await page.locator(`[data-tile-id="${tileId}"]`).click();
@@ -202,7 +231,21 @@ test('enters the canonical Village and summons the first company in place', asyn
 	);
 	await expect(page.getByRole('list', { name: 'Brought back' })).not.toContainText('-');
 	await expect(page.getByTestId('tower-report-next')).toContainText('Next objective:');
+	await expect(page.getByRole('button', { name: 'See all floors' })).toBeVisible();
 	await page.getByRole('link', { name: 'Return to Village' }).click();
 	await expect(page).toHaveURL('/village');
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
+
+	// A later visit to the Tower opens on the floors, with the last expedition summarized.
+	await page
+		.getByRole('navigation', { name: 'City destinations' })
+		.getByRole('link', { name: 'Tower' })
+		.click();
+	await expect(page.getByRole('heading', { name: 'Choose a floor' })).toBeVisible();
+	await expect(page.getByTestId('tower-last-expedition')).toContainText(
+		'Floor objective complete: Recover the First Ember.'
+	);
+	await expect(
+		page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore again' })
+	).toBeVisible();
 });

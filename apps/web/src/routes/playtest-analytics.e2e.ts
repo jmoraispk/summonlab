@@ -60,7 +60,10 @@ async function prepareArrivedCampaign(request: APIRequestContext): Promise<strin
 async function openConsentSettings(page: Page) {
 	await page.getByRole('button', { name: 'Pause menu' }).click();
 	const pause = page.getByRole('dialog', { name: 'Paused campaign menu' });
+	// The menu says plainly that only the screen pauses, not the Village.
+	await expect(pause).toContainText('The Village keeps running');
 	await pause.getByRole('button', { name: 'Settings', exact: true }).click();
+	await expect(pause.getByRole('button', { name: 'Start over', exact: true })).toBeVisible();
 	return pause.getByTestId('playtest-consent');
 }
 

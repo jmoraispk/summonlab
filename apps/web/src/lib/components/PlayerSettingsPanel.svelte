@@ -121,8 +121,11 @@
 
 	<div class="group">
 		<div>
-			<span>Unattended Master decisions</span>
-			<small>Heroes stay autonomous. This only sets the default window for your own choices.</small>
+			<span>When a choice waits for you</span>
+			<small
+				>Wait for me: nothing is decided until you choose. 5-second handoff: if you have not chosen
+				within 5 seconds, the default choice is made. Heroes act on their own either way.</small
+			>
 		</div>
 		<div class="choices two" role="radiogroup" aria-label="Master decision timing">
 			<label class:selected={settings.controlMode === 'wait'}>

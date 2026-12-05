@@ -67,4 +67,24 @@ test('binds the recovered First Ember from the Village', async ({ page, request 
 
 	await page.goto('/missions');
 	await expect(page.getByText('The Ember now powers the kitchen.')).toBeVisible();
+	await expect(page.getByTestId('missions-all-done')).toHaveCount(0);
+
+	// Entering the Tower finishes the last open objective; Missions then says what to do next.
+	expect(
+		(
+			await request.post(`/api/runs/${campaign.runId}/tower/start`, {
+				data: { floorId: 'tower-floor-01' }
+			})
+		).ok()
+	).toBe(true);
+	await page.reload();
+	const allDone = page.getByTestId('missions-all-done');
+	await expect(allDone).toBeVisible();
+	await expect(allDone.getByRole('link', { name: /Go to the Tower/u })).toHaveAttribute(
+		'href',
+		'/tower'
+	);
+	await expect(page.getByTestId('missions-count')).toHaveText(
+		'Campaign objectives · 6 of 6 complete · 1 not open yet'
+	);
 });

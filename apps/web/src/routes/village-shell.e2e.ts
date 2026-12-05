@@ -171,6 +171,10 @@ test('campaign City uses the shared shell, authoritative actions, and responsive
 	await page.locator(`#city-resident-${heroes[0]!.heroId}`).click();
 	const quickView = page.getByTestId('resident-quick-view');
 	await expect(quickView).toContainText(heroes[0]!.name);
+	// The quick view shows the needs that call for an order and says what each order does.
+	await expect(quickView.locator('[data-need="hunger"]')).toBeVisible();
+	await expect(quickView.locator('[data-need="fatigue"]')).toBeVisible();
+	await expect(quickView.getByTestId('resident-order-notes')).toBeVisible();
 	await quickView.getByRole('button', { name: 'Details' }).click();
 	await expect(quickView).toHaveCount(0);
 	await expect(page.getByTestId('resident-details')).toContainText(heroes[0]!.name);
