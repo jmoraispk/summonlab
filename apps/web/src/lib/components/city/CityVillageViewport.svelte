@@ -49,6 +49,8 @@
 	let lastPointer: { x: number; y: number } | null = null;
 	let pointerTravel = 0;
 	const gameTime = $derived(view.gameTime.slice(11, 16));
+	/** Needs shown in the quick view, so the player can see who should rest. */
+	const NEED_LABELS = ['Hunger', 'Fatigue'];
 	/** The place on the map where the player's next step happens, if there is one. */
 	const nextFacilityId = $derived.by((): CityFacility['facilityId'] | null => {
 		if (view.introduction.stage !== 'complete') return 'summoning-circle';
@@ -62,6 +64,26 @@
 		}
 	});
 
+	/**
+	 * Residents without approved Village art are shown as name labels. Labels at the same spot stack
+	 * downward beside it, so they never cover each other, the building label, or the hotspot center.
+	 */
+	const missingArtRows = $derived.by(() => {
+		const rows: Record<string, number> = {};
+		const used: Record<string, number> = {};
+		const ordered = [...view.sceneResidents].sort(
+			(left, right) => left.clusterOffsetRem - right.clusterOffsetRem
+		);
+		for (const entry of ordered) {
+			if (entry.resident?.sceneArt) continue;
+			const spot = `${entry.point.x}:${entry.point.y}`;
+			const row = used[spot] ?? 0;
+			used[spot] = row + 1;
+			rows[entry.occupant.heroId] = row;
+		}
+		return rows;
+	});
+
 	const fitScale = $derived(Math.max(viewportWidth / WORLD_WIDTH, viewportHeight / WORLD_HEIGHT));
 	const sceneScale = $derived(fitScale * zoom);
 	const heroCounterScale = $derived(Math.min(1.75, Math.pow(zoom, 0.55)) / sceneScale);
@@ -71,6 +93,9 @@
 		selectedHeroId
 			? (view.residents.find((resident) => resident.heroId === selectedHeroId) ?? null)
 			: null
+	);
+	const selectedNeeds = $derived(
+		selectedHero ? selectedHero.detailRows.filter((row) => NEED_LABELS.includes(row.label)) : []
 	);
 	const detailHero = $derived(
 		detailHeroId
@@ -133,8 +158,10 @@
 		const anchorX = baseX + offsetX + point.x * WORLD_WIDTH * sceneScale;
 		const anchorY = baseY + offsetY + point.y * WORLD_HEIGHT * sceneScale;
 		const width = Math.min(300, viewportWidth - 24);
+		// A hero without Village art is a name label beside the spot; open the quick view past it.
+		const labelSpan = selectedHero.sceneArt ? 0 : 118 * Math.min(1.75, Math.pow(zoom, 0.55));
 		return {
-			left: Math.max(12, Math.min(anchorX + 24, viewportWidth - width - 12)),
+			left: Math.max(12, Math.min(anchorX + 24 + labelSpan, viewportWidth - width - 12)),
 			top: Math.max(12, Math.min(anchorY - 96, viewportHeight - 320))
 		};
 	});
@@ -322,6 +349,7 @@
 		<div
 			class:dragging
 			class="city-viewport"
+			class:quick-view-open={selectedHero !== null}
 			bind:this={viewport}
 			role="application"
 			tabindex="0"
@@ -418,9 +446,10 @@
 
 				{#each view.sceneResidents as sceneResident (sceneResident.occupant.heroId)}
 					{@const resident = sceneResident.resident}
+					{@const missingArtRow = missingArtRows[sceneResident.occupant.heroId]}
 					<div
 						class="resident-anchor"
-						style={`${pointStyle(sceneResident.point)};--cluster-offset:${sceneResident.clusterOffsetRem}rem`}
+						style={`${pointStyle(sceneResident.point)};--cluster-offset:${missingArtRow === undefined ? sceneResident.clusterOffsetRem : 0}rem;--label-row:${missingArtRow ?? 0}`}
 					>
 						{#if resident && resident.sceneArt}
 							<button
@@ -443,12 +472,25 @@
 									draggable="false"
 								/>
 							</button>
+						{:else if resident}
+							<!-- No approved Village cutout: a labeled stand-in that still opens the quick view. -->
+							<button
+								id={heroButtonId(resident.heroId)}
+								type="button"
+								class="missing-art"
+								class:selected={selectedHeroId === resident.heroId}
+								data-availability={resident.readiness}
+								data-testid="city-scene-resident"
+								aria-pressed={selectedHeroId === resident.heroId}
+								aria-label={`Inspect ${resident.name}, ${resident.activity}`}
+								onclick={() => selectHero(resident)}
+								><strong>{resident.name}</strong><small>Resident art unavailable</small></button
+							>
 						{:else}
 							<span
 								class="missing-art"
 								data-testid="city-scene-resident"
-								data-availability={resident?.readiness ?? 'unavailable'}
-								>Resident art unavailable</span
+								data-availability="unavailable"><small>Resident art unavailable</small></span
 							>
 						{/if}
 					</div>
@@ -553,12 +595,18 @@
 							>
 						</div>
 						<div><span>Activity</span><strong>{selectedHero.activity}</strong></div>
+						{#each selectedNeeds as row (row.label)}
+							<div data-need={row.label.toLowerCase()}>
+								<span>{row.label}</span><strong>{row.value}</strong>
+							</div>
+						{/each}
 					</div>
 					<div class="resident-actions">
 						{#if selectedHero.availableActions.includes('court-training')}
 							<button
 								type="button"
 								disabled={pendingIntent !== null}
+								aria-describedby="order-train-note"
 								onclick={() => submitIntent(selectedHero, 'court-training')}>Court training</button
 							>
 						{/if}
@@ -566,11 +614,27 @@
 							<button
 								type="button"
 								disabled={pendingIntent !== null}
+								aria-describedby="order-rest-note"
 								onclick={() => submitIntent(selectedHero, 'rest')}>Rest</button
 							>
 						{/if}
 						<button type="button" onclick={() => openDetails(selectedHero)}>Details</button>
 					</div>
+					{#if selectedHero.availableActions.includes('rest')}
+						<ul class="order-notes" data-testid="resident-order-notes">
+							<li id="order-train-note">
+								<b>Court training</b> sends them to the Training Grounds for experience and sword skill.
+								It leaves them hungrier and more tired, with a small chance of injury.
+							</li>
+							<li id="order-rest-note">
+								<b>Rest</b> sends them to sleep in the Dormitory to recover fatigue and health.
+							</li>
+						</ul>
+					{:else}
+						<p class="order-notes" data-testid="resident-order-notes">
+							{selectedHero.name} can't take orders right now ({selectedHero.activity}).
+						</p>
+					{/if}
 					{#if intentError}<p class="intent-error" role="alert">{intentError}</p>{/if}
 				</div>
 			{/if}
@@ -869,12 +933,53 @@
 
 	.missing-art {
 		position: absolute;
-		width: 7rem;
-		padding: 0.35rem;
-		background: rgba(5, 9, 13, 0.86);
-		color: #d9b982;
-		font-size: 0.6rem;
-		transform: translate(-50%, -100%);
+		left: 0;
+		top: 0;
+		display: grid;
+		gap: 0.05rem;
+		align-content: center;
+		width: max-content;
+		min-width: 2.75rem;
+		max-width: 6.6rem;
+		/* A comfortable touch target at every zoom level. */
+		min-height: 2.75rem;
+		padding: 0.3rem 0.45rem;
+		border: 1px solid rgba(224, 197, 153, 0.34);
+		border-radius: 0.3rem;
+		background: rgba(5, 9, 13, 0.9);
+		color: #f3e7d2;
+		font: inherit;
+		line-height: 1.15;
+		text-align: center;
+		/* Beside the spot, not on it: resident spots sit on building hotspots, whose centers must stay
+		   clickable (the Summoning Circle opens its house from there). */
+		transform: scale(var(--hero-counter-scale))
+			translate(0.75rem, calc(-50% + var(--label-row) * 112%));
+		transform-origin: 0 0;
+	}
+
+	.missing-art strong {
+		overflow: hidden;
+		font-size: 0.7rem;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.missing-art small {
+		color: #b8a27c;
+		font-size: 0.52rem;
+	}
+
+	button.missing-art {
+		cursor: pointer;
+	}
+
+	button.missing-art:hover,
+	button.missing-art:focus-visible,
+	button.missing-art.selected {
+		border-color: rgba(115, 215, 221, 0.85);
+		box-shadow: 0 0 0.8rem rgba(98, 217, 224, 0.45);
 	}
 
 	.facility-card {
@@ -1028,6 +1133,56 @@
 		color: #160b05;
 	}
 
+	.order-notes {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0.6rem 0 0;
+		padding: 0;
+		color: #cbbda6;
+		font-size: 0.68rem;
+		line-height: 1.4;
+		list-style: none;
+	}
+
+	.order-notes b {
+		color: #f6eddf;
+		font-weight: 600;
+	}
+
+	@media (max-width: 760px) {
+		/* Phones: the orders come right under the name, so they stay in view on short screens. */
+		.resident-popover {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.resident-actions {
+			order: 1;
+		}
+
+		.resident-status {
+			order: 2;
+		}
+
+		.order-notes {
+			order: 3;
+		}
+
+		.intent-error {
+			order: 4;
+		}
+
+		/* One row of four needs keeps the quick view short enough to stay above the chip. */
+		.resident-status {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0.35rem;
+		}
+
+		.order-notes {
+			font-size: 0.64rem;
+		}
+	}
+
 	.intent-error {
 		margin: 0.5rem 0 0;
 		color: #f0a18d;
@@ -1064,13 +1219,29 @@
 			height: 4.85rem;
 		}
 
+		.missing-art small {
+			display: none;
+		}
+
+		/* The phone quick view is fixed to the screen; lift the map above the Next step card under it
+		   while keeping the occupancy ledger on top. */
+		.city-viewport.quick-view-open {
+			z-index: 1;
+		}
+
 		.resident-popover {
 			position: fixed;
 			left: 0.75rem !important;
 			top: auto !important;
 			right: 0.75rem;
-			bottom: calc(5.25rem + env(safe-area-inset-bottom));
+			/* Clear the objective chip and pause button that sit above the phone tab bar. */
+			bottom: calc(9.6rem + env(safe-area-inset-bottom));
 			box-sizing: border-box;
+			/* Never reach up under the map's occupancy bar; scroll inside on short screens. */
+			max-height: calc(
+				100svh - 9.6rem - clamp(20rem, 88vw, 23rem) - 1rem - env(safe-area-inset-bottom)
+			);
+			overflow-y: auto;
 			width: auto;
 		}
 	}

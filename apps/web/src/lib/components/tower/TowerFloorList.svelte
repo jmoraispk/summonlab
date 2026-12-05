@@ -1,14 +1,23 @@
 <script lang="ts">
 	import type { TowerFloorView } from '$lib/city';
 
+	const STATUS_LABEL: Record<TowerFloorView['status'], string> = {
+		available: 'Open',
+		active: 'Expedition in progress',
+		cleared: 'Cleared',
+		locked: 'Not open yet'
+	};
+
 	let {
 		floors,
 		onExplore,
-		busy = false
+		busy = false,
+		lastExpedition = null
 	}: {
 		floors: readonly TowerFloorView[];
 		onExplore: (floorId: string) => void | Promise<void>;
 		busy?: boolean;
+		lastExpedition?: { readonly summary: string; readonly loot: readonly string[] } | null;
 	} = $props();
 </script>
 
@@ -17,16 +26,25 @@
 		<p>Tower · Band 01</p>
 		<h1 id="tower-heading">Choose a floor</h1>
 		<span
-			>One expedition path. New floors are explored manually; cleared floors will support repeat
-			deployments.</span
+			>Lead the company up the Tower one floor at a time. Floor 01 is open now and can be explored
+			as often as you like; later floors are not open in campaigns yet.</span
 		>
 	</header>
+	{#if lastExpedition}
+		<aside class="last-expedition" data-testid="tower-last-expedition">
+			<b>Last expedition</b>
+			<span>{lastExpedition.summary}</span>
+			{#if lastExpedition.loot.length > 0}
+				<span>Brought back: {lastExpedition.loot.join(' · ')}</span>
+			{/if}
+		</aside>
+	{/if}
 	<div class="floors">
 		{#each floors as floor (floor.floorId)}
 			<article class:locked={floor.status === 'locked'} data-floor={floor.floorNumber}>
 				<div class="number">{String(floor.floorNumber).padStart(2, '0')}</div>
 				<div class="floor-copy">
-					<small>{floor.status}</small>
+					<small data-status={floor.status}>{STATUS_LABEL[floor.status]}</small>
 					<h2>{floor.name}</h2>
 					<p>{floor.tagline}</p>
 					<dl>
@@ -96,6 +114,25 @@
 		margin-top: 0.8rem;
 		color: #eee7dc99;
 		line-height: 1.6;
+	}
+	.last-expedition {
+		display: grid;
+		gap: 0.25rem;
+		max-width: 65rem;
+		margin: 0 auto 1.6rem;
+		padding: 0.8rem 1rem;
+		border-left: 3px solid #d9a15b;
+		background: #d9a15b14;
+		color: #eee7dccc;
+		font-size: 0.85rem;
+	}
+	.last-expedition b {
+		color: #d9a15b;
+		font:
+			700 0.65rem/1.3 ui-monospace,
+			monospace;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
 	}
 	.floors {
 		display: grid;

@@ -8,13 +8,15 @@
 		loot,
 		floorObjective = null,
 		nextObjective = null,
-		onExploreAgain
+		onExploreAgain,
+		onShowFloors
 	}: {
 		outcome: 'victory' | 'defeat' | 'extracted';
 		loot: readonly { readonly kind: string; readonly key: string; readonly amount: number }[];
 		floorObjective?: string | null;
 		nextObjective?: string | null;
 		onExploreAgain: () => void | Promise<void>;
+		onShowFloors?: () => void;
 	} = $props();
 </script>
 
@@ -39,7 +41,7 @@
 		<a class="primary" href={resolve('/village')}>Return to Village</a><button
 			type="button"
 			onclick={onExploreAgain}>Explore Floor 01 again</button
-		>
+		>{#if onShowFloors}<button type="button" onclick={onShowFloors}>See all floors</button>{/if}
 	</div>
 </section>
 

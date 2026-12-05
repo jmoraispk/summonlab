@@ -12,7 +12,10 @@ describe('canonical Tower projection', () => {
 		expect(view.state).toBe('floor-list');
 		expect(view.floors.map((floor) => floor.floorNumber)).toEqual([1, 2, 3, 4, 5]);
 		expect(view.floors[0]).toMatchObject({ status: 'available', lockReason: null });
-		expect(view.floors[1]).toMatchObject({ status: 'locked', lockReason: 'Clear Floor 01 first.' });
+		expect(view.floors[1]).toMatchObject({
+			status: 'locked',
+			lockReason: 'Only Floor 01 can be explored for now.'
+		});
 		expect(view.floors.every((floor) => floor.objective && floor.knownMonsters.length > 0)).toBe(
 			true
 		);
