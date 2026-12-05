@@ -145,6 +145,18 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await expect(nextPlace).toHaveAttribute('data-facility', 'tower-portal');
 	await expect(destinations.and(page.locator('[aria-disabled="true"]'))).toHaveCount(0);
 	await expect(page.getByTestId('city-scene-resident')).toHaveCount(3);
+	// Most heroes have no approved Village art yet. Their labeled marker still opens the quick view.
+	const namedMarker = page.locator('button.missing-art[data-testid="city-scene-resident"]').first();
+	if ((await namedMarker.count()) > 0) {
+		const markedName = (await namedMarker.locator('strong').innerText()).trim();
+		await expect(namedMarker).toContainText('Resident art unavailable');
+		await namedMarker.click();
+		const markedQuickView = page.getByTestId('resident-quick-view');
+		await expect(markedQuickView).toContainText(markedName);
+		await expect(markedQuickView.getByRole('button', { name: 'Rest' })).toBeVisible();
+		await page.getByRole('button', { name: `Close ${markedName} quick view` }).click();
+		await expect(markedQuickView).toHaveCount(0);
+	}
 	await expect(nextStep.getByRole('link', { name: /Go to the Tower/u })).toBeVisible();
 
 	await page
