@@ -14,18 +14,53 @@
 		'bind-the-first-promise': { label: 'Choose in the Village', path: '/village' },
 		'cross-the-tower-threshold': { label: 'Go to the Tower', path: '/tower' }
 	};
+
+	// Objectives that cannot be worked on in campaigns yet are not counted against the player.
+	const openCount = $derived(
+		objectives.objectives.filter((objective) => objective.status !== 'unavailable').length
+	);
+	const notOpenCount = $derived(objectives.objectives.length - openCount);
+	const allOpenDone = $derived(
+		openCount > 0 &&
+			objectives.objectives.every(
+				(objective) => objective.status === 'complete' || objective.status === 'unavailable'
+			)
+	);
 </script>
 
 <section class="mission-ledger" data-testid="village-missions" aria-labelledby="missions-title">
 	<header>
-		<p>
-			Campaign objectives · {objectives.completedCount} of {objectives.objectives.length} complete
+		<p data-testid="missions-count">
+			Campaign objectives · {objectives.completedCount} of {openCount} complete{notOpenCount > 0
+				? ` · ${notOpenCount} not open yet`
+				: ''}
 		</p>
 		<h1 id="missions-title">What the company is trying to do</h1>
 		<span
 			>Work through these in order. Each one opens the next; the current one is highlighted.</span
 		>
 	</header>
+
+	{#if allOpenDone}
+		<aside class="all-done" data-testid="missions-all-done" aria-labelledby="all-done-title">
+			<p>Every open objective is done</p>
+			<h2 id="all-done-title">What to do until new objectives arrive</h2>
+			<ul>
+				<li>Explore Floor 01 again for experience, gear, and materials.</li>
+				<li>
+					Look after the company in the Village: select a hero on the map to send them to rest or to
+					train.
+				</li>
+			</ul>
+			<div>
+				<a class="objective-action" href={resolve('/tower')}
+					>Go to the Tower <span aria-hidden="true">→</span></a
+				>
+				<a class="quiet-action" href={resolve('/village')}>Back to the Village</a>
+			</div>
+			<small>New objectives come with later floors.</small>
+		</aside>
+	{/if}
 
 	<div class="objectives">
 		{#each objectives.objectives as objective, index (objective.objectiveId)}
@@ -186,6 +221,57 @@
 	.objective-action:hover,
 	.objective-action:focus-visible {
 		background: #258690;
+	}
+
+	.all-done {
+		max-width: 66rem;
+		margin: 0 auto 2rem;
+		padding: 1.2rem 1.4rem 1.3rem;
+		border: 1px solid rgba(133, 155, 122, 0.45);
+		background: linear-gradient(90deg, rgba(133, 155, 122, 0.12), rgba(8, 9, 12, 0.4) 75%);
+	}
+
+	.all-done p {
+		color: #a7c09a;
+	}
+
+	.all-done ul {
+		margin: 0.7rem 0 0;
+		padding-left: 1.1rem;
+		color: rgba(239, 233, 221, 0.78);
+		font-size: 0.86rem;
+		line-height: 1.6;
+	}
+
+	.all-done div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.all-done small {
+		display: block;
+		margin-top: 0.8rem;
+		color: rgba(239, 233, 221, 0.45);
+		font-size: 0.74rem;
+	}
+
+	.quiet-action {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.4rem;
+		margin-top: 0.8rem;
+		padding: 0.45rem 0.95rem;
+		border: 1px solid rgba(239, 233, 221, 0.3);
+		color: #f4fbfb;
+		font-size: 0.84rem;
+		text-decoration: none;
+	}
+
+	.quiet-action:hover,
+	.quiet-action:focus-visible {
+		border-color: #6ed6de;
 	}
 
 	.unlock-hint {
