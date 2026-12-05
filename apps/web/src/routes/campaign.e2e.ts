@@ -179,6 +179,10 @@ test('enters the canonical Village and summons the first company in place', asyn
 	await page.locator('[data-floor="1"]').getByRole('button', { name: 'Explore' }).click();
 	await expect(page.getByRole('heading', { name: /The Unlit Muster/u })).toBeVisible();
 	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
+	// The expedition panel names the goal, then points back to the exit once it is done.
+	const goal = page.getByTestId('tower-goal');
+	await expect(goal).toHaveAttribute('data-goal-state', 'find');
+	await expect(goal).toContainText('Recover the First Ember');
 
 	await page.reload();
 	await expect(page.locator('[data-position-tile="f001-r016-c005"]')).toBeVisible();
@@ -212,6 +216,8 @@ test('enters the canonical Village and summons the first company in place', asyn
 	});
 	await page.locator('[data-tile-id="f001-r000-c005"]').click();
 	await expect(page.locator('[data-position-tile="f001-r000-c005"]')).toBeVisible();
+	await expect(goal).toHaveAttribute('data-goal-state', 'return');
+	await expect(page.locator('[data-tile-id="f001-r016-c005"]')).toHaveClass(/\bexit\b/u);
 
 	for (const tileId of ['f001-r005-c005', 'f001-r010-c005', 'f001-r015-c005', 'f001-r016-c005']) {
 		await page.locator(`[data-tile-id="${tileId}"]`).click();
