@@ -1,6 +1,10 @@
 /** Turns a reward key such as `company-experience` into words a player reads: "Company experience". */
 export function rewardLabel(key: string): string {
-	const words = key.replaceAll(/[-_]+/gu, ' ').trim();
+	// Equipment keys carry a type prefix (`equipment-bronze-shield`); the player reads "Bronze shield".
+	const words = key
+		.replace(/^equipment-/u, '')
+		.replaceAll(/[-_]+/gu, ' ')
+		.trim();
 	return words ? `${words[0]!.toUpperCase()}${words.slice(1)}` : 'Unknown reward';
 }
 
