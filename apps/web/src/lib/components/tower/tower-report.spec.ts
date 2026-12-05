@@ -6,6 +6,7 @@ describe('Tower report wording', () => {
 	it('turns reward keys into words', () => {
 		expect(rewardLabel('company-experience')).toBe('Company experience');
 		expect(rewardLabel('ward_bronze')).toBe('Ward bronze');
+		expect(rewardLabel('equipment-bronze-shield')).toBe('Bronze shield');
 		expect(rewardLabel('')).toBe('Unknown reward');
 	});
 
