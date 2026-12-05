@@ -6,6 +6,7 @@
 	import TowerExplorationMap from './TowerExplorationMap.svelte';
 	import TowerFloorList from './TowerFloorList.svelte';
 	import TowerReport from './TowerReport.svelte';
+	import { reportSummary, rewardLabel } from './tower-report';
 
 	let {
 		view,
@@ -50,6 +51,27 @@
 			? view.tower.exploration
 			: null
 	);
+	// The full report is for the moment the company comes home. Any later visit opens on the floor
+	// list, with the last expedition summarized at the top, so the floors are never out of reach.
+	let watchedExpedition = $state(false);
+	let showFloors = $state(false);
+	$effect(() => {
+		if (view.tower.state === 'exploration' || view.tower.state === 'encounter') {
+			watchedExpedition = true;
+			showFloors = false;
+		}
+	});
+	const showReport = $derived(view.tower.state === 'report' && watchedExpedition && !showFloors);
+	const lastExpedition = $derived.by(() => {
+		if (view.tower.state !== 'report') return null;
+		const floorId = view.tower.floorId;
+		const objective =
+			view.tower.floors.find((floor) => floor.floorId === floorId)?.objective ?? null;
+		return {
+			summary: reportSummary(view.tower.outcome, objective),
+			loot: view.tower.loot.map((item) => `${rewardLabel(item.key)} ×${item.amount}`)
+		};
+	});
 	const explorationParty = $derived.by(() => {
 		if (view.tower.state !== 'exploration') return [];
 		const exploration = view.tower.exploration;
@@ -59,9 +81,10 @@
 
 <div data-testid="tower-screen">
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	{#if view.tower.state === 'floor-list'}
+	{#if view.tower.state === 'floor-list' || (view.tower.state === 'report' && !showReport)}
 		<TowerFloorList
 			floors={view.tower.floors}
+			{lastExpedition}
 			{busy}
 			onExplore={async (floorId) => {
 				notice = null;
@@ -129,6 +152,7 @@
 				notice = null;
 				await command('start', { floorId: 'tower-floor-01' });
 			}}
+			onShowFloors={() => (showFloors = true)}
 		/>
 	{/if}
 </div>
